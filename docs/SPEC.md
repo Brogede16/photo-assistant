@@ -34,6 +34,10 @@ Flowet kombinerer brugerens valgte tags. Forslag og resultater ændres løbende 
 - afstand
 - stil, fx headshot, miljøportræt, gruppeportræt og uopstillet
 
+Et tryk vælger et tag. En hel sætning kan skrives uden at ord forsvinder undervejs. Enter gør kendte begreber til tags. Appen viser den anbefalede kombination, forklarer delvise match og kan foreslå at fjerne et uforeneligt tag. På kameraet viser guiden konkrete værdier og de relevante knapper ved standardopsætning.
+
+Efter et prøvebillede kan brugeren vælge mørkt, lyst, uskarpt, støj, farver, forkert fokus eller striber. Svaret følger den aktuelle kombination af program, ISO, objektiv og blitz. Appen kan ikke måle lyset i rummet. Brugeren vurderer resultatet efter ændringen.
+
 ## Astro
 
 Astro er en central del af det fælles tagsystem, ikke en separat fane. Det dækker:
@@ -45,13 +49,13 @@ Astro er en central del af det fælles tagsystem, ikke en separat fane. Det dæk
 - meteorregn
 - natlandskab
 
-Astroprofilerne bruger konkrete startindstillinger og maksimal lukkertid ud fra brændvidde og APS-C crop. Vejr og tidspunkt angives som tags. Online skydække og aurora-data er senere udvidelser.
+Astroprofilerne bruger konkrete startindstillinger og et skøn over lukkertiden for stjerner ud fra brændvidde og APS-C crop. Vejr og tidspunkt angives som tags. Online skydække og aurora-data er senere udvidelser.
 
 ## Lokale erfaringer
 
 Et preset gemt fra en officiel guide husker både profil og valgte tags. Når situationen senere matcher, kan preset-indstillingerne bruges som lokalt udgangspunkt. De aktuelle tags anvendes bagefter og har altid sidste ord, fx hvis motivets bevægelse kræver en hurtigere lukkertid.
 
-## Billedupload
+## Billedimport
 
 Kun dette flow er i scope:
 

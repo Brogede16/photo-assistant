@@ -22,3 +22,19 @@ export function lensCoversAnyFocal(lens, value) {
   if (!alternatives.length) return false;
   return alternatives.some((alternative) => lensCoversFocal(lens, alternative));
 }
+
+// Use only the shared part of the guide and the selected lens.
+export function focalOverlap(lens, value) {
+  const {min,max} = lens.focalLength;
+  for (const [a,b] of focalAlternatives(value)) {
+    const low = Math.max(a,min), high = Math.min(b,max);
+    if (low <= high) return low === high ? `${low}mm` : `${low}-${high}mm`;
+  }
+  return null;
+}
+
+export function safeAperture(lens, focal) {
+  const end = focalAlternatives(focal)[0]?.[1];
+  // No invented interpolation between the documented endpoints.
+  return end === lens.focalLength.min ? lens.aperture.maxAtMinFocal : lens.aperture.maxAtMaxFocal;
+}

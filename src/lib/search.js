@@ -1,3 +1,4 @@
+import { focalOverlap } from "./focal.js";
 const DANISH_REPLACEMENTS = new Map([
   ["æ", "ae"],
   ["ø", "oe"],
@@ -5,16 +6,31 @@ const DANISH_REPLACEMENTS = new Map([
 ]);
 
 const CONNECTOR_WORDS = new Set(["i", "på", "paa", "ved", "med", "om", "til", "af", "og", "en", "et", "den", "det", "de"]);
+const TERM_INDEX = new WeakMap();
+const NORMALIZED = new WeakMap();
+function normalizedLabels(o) {
+  if (!NORMALIZED.has(o)) NORMALIZED.set(o,[normalizeText(o.title || o.label),normalizeText(o.id)]);
+  return NORMALIZED.get(o);
+}
 const SEARCH_INDEX_CACHE = new WeakMap();
 const PHRASE_INDEX_CACHE = new WeakMap();
 
 export function normalizeText(value) {
   return String(value || "")
     .toLowerCase()
+    .normalize("NFC")
+    .replace(/[–—−]/g, "-")
+    .replace(/(\d)\s*-\s*(\d)/g, "$1-$2")
+    .replace(/(18-35|18-55|55-200|70-300)\s*mm\b/g, "$1")
+    .replace(/\b(hvordan|jeg|man|du|vi) får\b/g, "$1")
+    .replace(/\b(uden|ingen|ikke(?: bruge)?) (?:en )?(?:blitz|flash|speedlite|430ex(?: ii)?)\b/g, "uden blitz")
+    .replace(/\b(på|i) (?:et )?mørkt (rum|lokale)\b/g, "lavt lys indendørs")
+    .replace(/\b(af|for) (?:min )?far\b/g, "$1 person")
+    .replace(/\bfor mærkt\b/g, "for mørkt")
     .trim()
     .replace(/[æøå]/g, (char) => DANISH_REPLACEMENTS.get(char) || char)
     .replace(/[^a-z0-9\s/-]/g, " ")
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " ").trim();
 }
 
 export function tokenize(value) {
@@ -29,7 +45,7 @@ export function buildSearchIndex(taxonomy) {
   if (SEARCH_INDEX_CACHE.has(taxonomy)) return SEARCH_INDEX_CACHE.get(taxonomy);
   const entries = [];
   for (const term of taxonomy.terms) {
-    const phrases = [term.label, term.id, ...(term.synonyms || [])];
+    const phrases = new Set([term.label, ...(term.synonyms || [])].map(normalizeText));
     for (const phrase of phrases) {
       entries.push({
         phrase: normalizeText(phrase),
@@ -41,27 +57,51 @@ export function buildSearchIndex(taxonomy) {
   return entries;
 }
 
-export function classifyQuery(query, taxonomy) {
+export function classifyQuery(query, taxonomy, selectedIds = []) {
   const normalized = normalizeText(query);
   const tokens = tokenize(query);
   const index = buildSearchIndex(taxonomy);
-  const matches = new Map();
+  // Selected chips are identifiers. Never re-tokenize their display labels.
+  const matches = new Map(mergeTagIds(taxonomy,[],selectedIds)
+    .map(id => [id, {...findTermById(taxonomy,id),score:4}]));
 
-  for (const entry of index) {
-    if (!entry.phrase) continue;
-    const directMatch = containsPhrase(normalized, entry.phrase);
-    const fuzzyMatch = !entry.term.requiresProfileMatch
-      && tokens.some((token) => token.length > 4
-        && entry.phrase.length > 4
-        && token[0] === entry.phrase[0]
-        && levenshtein(token, entry.phrase) <= 1);
-    if (directMatch || fuzzyMatch) {
-      const current = matches.get(entry.term.id) || { ...entry.term, score: 0 };
-      current.score += directMatch ? 4 : 1;
-      matches.set(entry.term.id, current);
-    }
+  // Prefer known words over guesses. A typo cannot add a second, unrelated subject.
+  const covered = new Set();
+  const exact = [];
+  const intentSignals = new Set([...matches.values()].map(t=>environmentScope(taxonomy,t)).filter(Boolean));
+  for (const { phrase, term } of index) {
+    if (!phrase || !containsPhrase(normalized, phrase)) continue;
+    const pos = (` ${normalized} `).lastIndexOf(` ${phrase} `);
+    exact.push({ term, phrase, pos });
+    for (const word of phrase.split(" ")) covered.add(word);
   }
-
+  for (const { term, phrase, pos } of exact.sort((a,b) => a.pos-b.pos)) {
+    if (term.id === "active-motion" && /\b(?:nordlys i|rolig|hurtig) bevaegelse\b/.test(normalized)) continue;
+    if (term.id === "sheep" && /\b(faar jeg|faar vi|faar man)\b/.test(normalized)) continue;
+    if (term.id === "flash" && /(?:uden|ingen|ikke bruge|ikke) $/.test(normalized.slice(0,pos))) continue;
+    if (term.id === "low-light" && phrase === "moerkt" && normalized.slice(0,pos).endsWith("for ")) continue;
+    if (term.id === "blurry" && /\bsloeret baggrund\b/.test(normalized) && phrase==="sloeret") continue;
+    if (term.id === "near" && /ved vinduet|taet paa vinduet/.test(normalized) && phrase.startsWith("taet")) continue;
+    if (term.exclusiveGroup) {
+      for (const [id, prior] of matches) if (prior.exclusiveGroup === term.exclusiveGroup) matches.delete(id);
+    }
+    const scope = environmentScope(taxonomy,term);
+    if (scope) intentSignals.add(scope);
+    matches.set(term.id, { ...term, score: 4 });
+  }
+  for (const word of tokens) {
+    if (covered.has(word) || word.includes(" ") || word.length < 5 || word.length > 32 || /\d/.test(word)) continue;
+    const guesses = new Map();
+    for (const { term, phrase } of index) {
+      if (phrase.includes(" ") || phrase.length < 5 || phrase[0] !== word[0] || Math.abs(phrase.length-word.length)>1) continue;
+      if (levenshtein(word,phrase) <= 1 || swapped(word,phrase)) guesses.set(term.id,term);
+    }
+    if (guesses.size !== 1) continue;
+    const term = [...guesses.values()][0];
+    if (!matches.has(term.id) && ![...matches.values()].some(t => term.exclusiveGroup && t.exclusiveGroup === term.exclusiveGroup))
+      matches.set(term.id, { ...term, score: 2, corrected: word });
+  }
+  if (matches.has("trailing")) matches.delete("star-trails");
   for (const match of [...matches.values()]) {
     for (const impliedId of match.implies || []) {
       const implied = findTermById(taxonomy, impliedId);
@@ -83,18 +123,57 @@ export function classifyQuery(query, taxonomy) {
     normalized,
     tokens,
     matches: [...matches.values()].sort((a, b) => b.score - a.score),
-    facets
+    facets,
+    conflictingPlace: intentSignals.size > 1
   };
 }
 
-export function searchProfiles(query, profiles, taxonomy, presets = []) {
-  const classification = classifyQuery(query, taxonomy);
+function swapped(a,b) {
+  if (a.length !== b.length) return false;
+  const i = [...a].findIndex((c,j) => c !== b[j]);
+  return i >= 0 && a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2);
+}
+
+export function searchProfiles(query, profiles, taxonomy, presets = [], equipment, selectedIds = []) {
+  const classification = classifyQuery(query, taxonomy, selectedIds);
   const results = [];
+  const explicit = classification.matches.filter(m => !m.implied);
+  const ids = new Set(explicit.map(m => m.id));
+  const lens = equipment?.lenses.find(l => l.id === explicit.find(m => m.lensId)?.lensId);
+  const group = ids.has("group-portrait") || ids.has("group") || ids.has("multiple-rows");
+  const solo = ids.has("single-portrait") || ids.has("headshot");
+  if (classification.conflictingPlace || group && solo) return { classification, results };
+  const byTree = ids.has("christmas-tree");
+  const peopleByTree = byTree && (group || ["child","person","family","portrait","dancing"].some(id=>ids.has(id)));
+  const groupByTree = peopleByTree && (group || ids.has("family") && !["child","dancing","playing","running"].some(id=>ids.has(id)));
+  const homeProblem = explicit.some(t=>t.type==="problem") && !explicit.some(t=>t.type==="subject") &&
+    ["home","indoor","inside"].some(id=>ids.has(id));
+  const mode = explicit.find(m => m.mode)?.mode;
+  const issueOnly = explicit.some(m => m.type === "problem") && explicit.every(m => ["problem","intent"].includes(m.type));
 
   for (const profile of profiles) {
+    if ((ids.has("christmas") || byTree) && !profile.conditions.occasion?.includes("christmas")) continue;
+    if (peopleByTree && profile.subjects.includes("christmas-tree")) continue;
+    if (ids.has("no-flash") && profile.flashMode) continue;
+    if (ids.has("flash") && !profile.flashMode) continue;
+    if (profile.flashMode && ids.has("outdoor") && !explicit.some(t=>["light","time","technique"].includes(t.type))) continue;
+    if (ids.has("indoor") && !profile.conditions.light?.includes("indoor") &&
+        !profile.conditions.place?.some(id => placeScope(taxonomy,id) === "inside")) continue;
+    if (lens && !focalOverlap(lens, profile.baseSettings.focalLength)) continue;
+    if (ids.has("bulb") && profile.baseSettings.mode !== "Bulb") continue;
+    if (profile.warning && !profile.subjects.some(id => ids.has(id))) continue;
+    if (issueOnly && !ids.has("trailing")) continue;
     if (!profileAcceptsRequiredTerms(profile, classification)) continue;
     if (!profileRequiredTagsMatch(profile, classification)) continue;
-    if (!profileAcceptsSubjects(profile, classification, taxonomy)) continue;
+    const groupPhoto = profile.conditions.style?.includes("group-portrait");
+    if (group && !groupPhoto) continue;
+    const familyGroup = (group || groupByTree) && groupPhoto && explicit.filter(m=>m.type==="subject").every(m=>["child","person","group","family","christmas-tree"].includes(m.id));
+    if (groupByTree && !groupPhoto) continue;
+    const atTree = peopleByTree && profile.subjects.includes("person");
+    if (!familyGroup && !profileAcceptsSubjects(profile, classification, taxonomy, atTree)) continue;
+    if (ids.has("street-photo") && !profile.conditions.style?.includes("street-photo")) continue;
+    if (ids.has("group-portrait") && ids.has("christmas") && !groupPhoto) continue;
+    if ((ids.has("home") || ids.has("child")) && profile.conditions.place?.includes("nightclub") && !profile.conditions.place.includes("home")) continue;
     if (!profileAcceptsMotion(profile, classification, taxonomy)) continue;
     if (!profileAcceptsPlace(profile, classification, taxonomy)) continue;
     if (!profileAcceptsDistance(profile, classification)) continue;
@@ -102,12 +181,40 @@ export function searchProfiles(query, profiles, taxonomy, presets = []) {
     if (!profileAcceptsExclusiveFacet(profile, classification, taxonomy, "time")) continue;
     if (!profileAcceptsExclusiveFacet(profile, classification, taxonomy, "weather")) continue;
     if (!profileAcceptsExclusiveFacet(profile, classification, taxonomy, "technique")) continue;
-    const score = scoreProfile(profile, classification);
+    const reasons = explicit.filter(m => profile.subjects.includes(m.id) || profile.conditions[m.type]?.includes(m.id)
+      || m.id==="christmas-tree" && atTree || m.mode === profile.baseSettings.mode || (lens && m.lensId === lens.id) || m.id === "no-flash" || DERIVED_TECHNIQUE_SIGNALS[m.id]?.(profile)
+      || DERIVED_EQUIPMENT_SIGNALS[m.id]?.(profile));
+    let score = scoreProfile(profile, classification);
+    if (mode === profile.baseSettings.mode) score += 4;
+    if (lens) score += 2;
+    if (ids.has("flash") && profile.flashMode === "bounce") score += 5;
+    if ((group || groupByTree) && groupPhoto) score += 16;
+    if (ids.has("portrait") && !group && !groupByTree && groupPhoto) score -= 5;
+    if (homeProblem && profile.subjects[0] === "family") score += 10;
+    if (ids.has("landscape") && ids.has("twilight") && profile.subjects[0]==="sunset") score+=10;
+    if (ids.has("child") && ids.has("portrait") && profile.conditions.style?.includes("portrait")) score+=6;
+    if (ids.has("christmas") && profile.conditions.occasion?.includes("christmas")) score += 10;
+    if (ids.has("bright-sun") && ids.has("portrait") && profile.id==="portrait-harsh-midday-sun") score+=12;
+    if (ids.has("family") && profile.subjects.includes("family")) score += 5;
+    if (profile.subjects[0] === "family" && (ids.has("family") || ids.has("christmas"))) score += 8;
+    if (ids.has("light-trails") && profile.subjects[0] === "light-trails") score += 2;
+    if (ids.has("window-light") && profile.conditions.place?.includes("home")) score += 1;
+    if (ids.has("sunset") && profile.subjects[0] === "sunset") score += 8;
+    if (ids.has("concert") && (ids.has("far") || lens?.roles.includes("telephoto")) && profile.conditions.equipment?.includes("telephoto")) score += 8;
+    if (ids.has("trailing") && profile.subjects.includes("stars") && !profile.subjects.includes("star-trails")) score += 12;
+    if (ids.has("child") && profile.subjects.includes("child")) score += 6;
+    if (ids.has("concert") && ids.has("telephoto") && profile.conditions.equipment?.includes("telephoto")) score += 5;
+    if (ids.has("christmas-tree") && profile.subjects.includes("christmas-tree")) score += 10;
+    if (ids.has("indoor") && profile.conditions.place?.includes("inside")) score += 1;
+    if (ids.has("street-photo") && profile.conditions.style?.includes("street-photo")) score += 10;
     if (score > 0) {
       results.push({
         type: "official",
         score: score + (profile.priority || 0) / 100,
         item: profile,
+        matched: reasons.map(m => m.label),
+        missing: explicit.filter(m => !reasons.includes(m) && !["intent","problem"].includes(m.type)
+          && !["no-flash","flash"].includes(m.id)).map(m => m.label),
         presetInfluence: findPresetInfluence(profile, classification, presets, taxonomy)
       });
     }
@@ -142,7 +249,11 @@ function profileRequiredTagsMatch(profile, classification) {
   const required = profile.requiredTags || [];
   if (!required.length) return true;
   const explicit = new Set(classification.matches.filter((match) => !match.implied).map((match) => match.id));
-  return required.every((id) => explicit.has(id));
+  return required.every((id) => explicit.has(id) || (id === "telephoto" &&
+    ["far", "short-tele", "long-tele"].some(tag => explicit.has(tag))) ||
+    (id==="nd-filter" && profile.id==="waterfall-long-exposure-nd" &&
+      explicit.has("waterfall") && explicit.has("long-exposure") &&
+      ["daylight","bright-sun","overcast"].some(tag=>explicit.has(tag))));
 }
 
 function profileAcceptsDistance(profile, classification) {
@@ -154,12 +265,14 @@ function profileAcceptsDistance(profile, classification) {
 }
 
 function profileAcceptsExclusiveFacet(profile, classification, taxonomy, type) {
-  const requested = classification.matches.filter((match) => match.type === type && match.exclusiveGroup);
+  const requested = classification.matches.filter((match) => match.type === type && match.exclusiveGroup && !match.implied);
   if (!requested.length) return true;
   const profileIds = profile.conditions?.[type] || [];
   const profileTerms = profileIds.map((id) => findTermById(taxonomy, id)).filter(Boolean);
   return requested.every((term) => {
     const alternatives = profileTerms.filter((profileTerm) => profileTerm.exclusiveGroup === term.exclusiveGroup);
+    if (term.id === "indoor") return true;
+    if (term.id === "bright-sun" && profileIds.includes("daylight")) return true;
     if (alternatives.length === 0) return !term.requiresProfileMatch;
     return profileIds.includes(term.id);
   });
@@ -172,6 +285,11 @@ function profileAcceptsPlace(profile, classification, taxonomy) {
   const profileScopes = new Set((profile.conditions?.place || []).map((id) => placeScope(taxonomy, id)).filter(Boolean));
   if (!profileScopes.size) return true;
   return [...requestedScopes].some((scope) => profileScopes.has(scope));
+}
+
+function environmentScope(taxonomy,term) {
+  if (term.id==="indoor") return "inside";
+  return term.type==="place" ? placeScope(taxonomy,term.id) : null;
 }
 
 function placeScope(taxonomy, id) {
@@ -196,10 +314,13 @@ function profileAcceptsMotion(profile, classification, taxonomy) {
   return [...requestedMotions].some((motion) => profileMotions.has(motion));
 }
 
-function profileAcceptsSubjects(profile, classification, taxonomy) {
-  const subjects = classification.matches.filter((match) => match.type === "subject" && !match.implied);
+function profileAcceptsSubjects(profile, classification, taxonomy, atTree) {
+  const subjects = classification.matches.filter(match => match.type === "subject" && !match.implied &&
+    !(atTree && match.id==="christmas-tree"));
   if (!subjects.length) return true;
-  return subjects.some((subject) => {
+  // A specific subject takes precedence over its accompanying broad category.
+  const specific = subjects.filter(t => !subjects.some(other => ancestorsOf(taxonomy,other.id).includes(t.id)));
+  return specific.every((subject) => {
     const profileSubjects = profile.subjects || [];
     if (profileSubjects.includes(subject.id)) return true;
     const subjectAncestors = ancestorsOf(taxonomy, subject.id);
@@ -222,7 +343,8 @@ function ancestorsOf(taxonomy, id) {
 }
 
 export function findTermById(taxonomy, id) {
-  return taxonomy.terms.find((term) => term.id === id);
+  if (!TERM_INDEX.has(taxonomy)) TERM_INDEX.set(taxonomy,new Map(taxonomy.terms.map(t=>[t.id,t])));
+  return TERM_INDEX.get(taxonomy).get(id);
 }
 
 export function findExactTerm(taxonomy, value) {
@@ -239,9 +361,10 @@ export function termsToQuery(taxonomy, termIds, extraText = "") {
   return [...labels, extraText].join(" ").trim();
 }
 
-export function suggestNextTags(query, profiles, taxonomy, selectedIds = [], limit = 10) {
+export function suggestNextTags(query, profiles, taxonomy, selectedIds = [], limit = 10, equipment) {
   const selected = new Set(selectedIds);
-  const search = searchProfiles(query || termsToQuery(taxonomy, selectedIds), profiles, taxonomy);
+  if (!query?.trim() && !selectedIds.length) return taxonomy.starterTags.slice(0,limit).map(id => findTermById(taxonomy,id));
+  const search = searchProfiles(query, profiles, taxonomy, [], equipment, selectedIds);
   const candidates = new Map();
 
   for (const term of findPrefixTerms(query, taxonomy)) {
@@ -295,10 +418,32 @@ export function suggestNextTags(query, profiles, taxonomy, selectedIds = [], lim
     }
   }
 
-  return [...candidates.values()]
+  if (selected.has("christmas")) {
+    const eligible = new Set(profiles.filter(p=>p.conditions.occasion?.includes("christmas"))
+      .flatMap(p=>[...p.subjects,...Object.values(p.conditions).flat()]));
+    for (const id of candidates.keys()) {
+      if (!eligible.has(id) && !["av-mode","no-flash"].includes(id)) candidates.delete(id);
+    }
+    for (const [i,id] of findTermById(taxonomy,"christmas").related.entries()) {
+      if (selected.has("playing") && ["group-portrait","christmas-tree","eating"].includes(id)) {
+        candidates.delete(id);
+        continue;
+      }
+      addCandidate(candidates,taxonomy,selected,id,200-i*10);
+    }
+  }
+  const ranked = [...candidates.values()]
+    .filter(({term})=>!selected.has("christmas") || !selected.has("playing") || !["sleeping","posing","relaxing","still","group","group-portrait","christmas-tree","eating"].includes(term.id))
     .sort((a, b) => b.score - a.score || a.term.label.localeCompare(b.term.label, "da"))
-    .slice(0, limit)
     .map((item) => item.term);
+  if (!equipment || query.trim()) return ranked.slice(0,limit);
+  const valid = [];
+  for (const term of ranked) {
+    const {results}=searchProfiles("",profiles,taxonomy,[],equipment,[...selectedIds,term.id]);
+    if (results.some(r=>!r.missing.includes(term.label))) valid.push(term);
+    if (valid.length===limit) break;
+  }
+  return valid;
 }
 
 function findPrefixTerms(query, taxonomy) {
@@ -325,7 +470,7 @@ function addCandidate(candidates, taxonomy, selected, id, score) {
 }
 
 // Some technique/equipment tags (AI Servo, manual focus, burst, Bulb, tripod, remote
-// release, microphone) aren't hand-tagged on every one of the 148 profiles — they're
+// release, microphone) aren't hand-tagged on every profile — they're
 // derived here from the settings a profile already recommends, so selecting one of
 // these tags actually boosts the profiles that use it instead of doing nothing.
 const DERIVED_TECHNIQUE_SIGNALS = {
@@ -346,6 +491,7 @@ const DERIVED_EQUIPMENT_SIGNALS = {
 
 function scoreProfile(profile, classification) {
   let score = 0;
+  const [title] = normalizedLabels(profile);
   for (const match of classification.matches) {
     if (profile.subjects?.includes(match.id)) score += match.score + 4;
     if (match.parent && profile.subjects?.includes(match.parent)) score += match.score + 3;
@@ -363,8 +509,9 @@ function scoreProfile(profile, classification) {
     if (DERIVED_TECHNIQUE_SIGNALS[match.id]?.(profile)) score += match.score + 2;
     if (DERIVED_EQUIPMENT_SIGNALS[match.id]?.(profile)) score += match.score + 2;
     if (profile.gearStrategy?.preferredLensRoles?.includes(match.id)) score += match.score + 1;
-    if (containsPhrase(normalizeText(profile.title), normalizeText(match.id))) score += 2;
-    if (containsPhrase(normalizeText(profile.title), normalizeText(match.label))) score += 2;
+    const [label,id] = normalizedLabels(match);
+    if (containsPhrase(title,id)) score += 2;
+    if (containsPhrase(title,label)) score += 2;
   }
   return score;
 }
@@ -373,12 +520,12 @@ function scorePreset(preset, classification) {
   let score = 0;
   const haystack = normalizeText([preset.name, ...(preset.tags || []), preset.notes || ""].join(" "));
   for (const match of classification.matches) {
-    if (haystack.includes(normalizeText(match.id)) || haystack.includes(normalizeText(match.label))) {
+    if (containsPhrase(haystack,normalizeText(match.id)) || containsPhrase(haystack,normalizeText(match.label))) {
       score += match.score + 3;
     }
   }
   for (const token of classification.tokens) {
-    if (haystack.includes(token)) score += 1;
+    if (token.length > 2 && containsPhrase(haystack, token)) score += 1;
   }
   return score;
 }
@@ -409,7 +556,7 @@ function findPresetInfluence(profile, classification, presets, taxonomy) {
       const sameProfile = preset.baseProfileId === profile.id;
       return { preset, strength: (sameProfile ? 100 : 0) + overlap * 10, overlap, sameProfile };
     })
-    .filter((candidate) => candidate.sameProfile || candidate.overlap >= 2)
+    .filter((candidate) => candidate.sameProfile || (!candidate.preset.baseProfileId && candidate.overlap >= 2))
     .sort((a, b) => b.strength - a.strength)[0] || null;
 }
 
@@ -471,7 +618,7 @@ function buildPhraseIndex(taxonomy) {
   return index;
 }
 
-function termsConflict(taxonomy, firstId, secondId) {
+export function termsConflict(taxonomy, firstId, secondId) {
   const first = findTermById(taxonomy, firstId);
   const second = findTermById(taxonomy, secondId);
   return Boolean(first?.exclusiveGroup && first.exclusiveGroup === second?.exclusiveGroup && first.id !== second.id);

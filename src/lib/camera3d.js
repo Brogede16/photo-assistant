@@ -24,8 +24,9 @@ const HOTSPOT_LAYOUT = {
   modeDial: [-4.6, PLATE_TOP + 0.75, -0.5],
   shutterButton: [5.6, 4.55, 3.1],
   afDriveButton: [1.9, PLATE_TOP + 0.28, -1.5],
-  isoButton: [3.0, PLATE_TOP + 0.28, -1.5],
-  meteringWbButton: [4.1, PLATE_TOP + 0.28, -1.5],
+  driveButton: [2.85, PLATE_TOP + 0.28, -1.5],
+  isoButton: [3.8, PLATE_TOP + 0.28, -1.5],
+  meteringWbButton: [4.75, PLATE_TOP + 0.28, -1.5],
   quickControlDial: [4.9, -0.9, BODY_BACK - 0.3],
   liveViewSwitch: [4.5, 2.7, BODY_BACK - 0.22]
 };
@@ -314,8 +315,8 @@ function buildBody(materials) {
   add(new THREE.CylinderGeometry(0.55, 0.55, 0.26, 26), materials.dial, 4.5, 2.7, BODY_BACK - 0.1).rotation.x = Math.PI / 2;
   add(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 20), materials.red, 4.5, 2.7, BODY_BACK - 0.24).rotation.x = Math.PI / 2;
 
-  // Knaprækken bag topskærmen: AF·DRIVE, ISO og målemetode/WB.
-  for (const x of [1.9, 3.0, 4.1]) {
+  // Knaprækken bag topskærmen: AF, DRIVE, ISO og målemetode.
+  for (const x of [1.9, 2.85, 3.8, 4.75]) {
     add(new THREE.CylinderGeometry(0.3, 0.32, 0.24, 22), materials.dial, x, PLATE_TOP + 0.06, -1.5);
   }
 

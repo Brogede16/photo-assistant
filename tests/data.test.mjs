@@ -80,6 +80,7 @@ function expectedEvWindows(profile) {
   for (const id of profile.conditions?.light || []) {
     if (LIGHT_EV_RANGES[id]) windows.push(LIGHT_EV_RANGES[id]);
   }
+  if (profile.conditions?.time?.includes("twilight")) windows.push(LIGHT_EV_RANGES.twilight);
   const lightWindow = windows.length
     ? [Math.min(...windows.map((w) => w[0])), Math.max(...windows.map((w) => w[1]))]
     : null;

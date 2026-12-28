@@ -1,6 +1,6 @@
 {
-  "name": "Photo Assistant",
-  "short_name": "Photo",
+  "name": "Fotohjælper",
+  "short_name": "Fotohjælper",
   "description": "Dansk fotoassistent til Canon EOS 80D, astro og lokale presets.",
   "start_url": "../",
   "scope": "../",

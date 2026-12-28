@@ -132,16 +132,16 @@ button:active {
   z-index: 0;
   top: 0;
   left: 50%;
-  width: min(1200px, calc(100vw + 220px));
+  width: min(1200px, 100vw);
   height: 100dvh;
   pointer-events: none;
-  opacity: 1;
+  opacity: 0.68;
   filter: blur(28px) saturate(1.35);
   transform: translateX(-50%);
 }
 
 :root[data-theme="light"] .ambient-field {
-  opacity: 0.94;
+  opacity: 0.48;
 }
 
 .ambient-on .search-hero,
@@ -824,6 +824,7 @@ select {
 }
 
 .learn-topics {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -1193,4 +1194,76 @@ summary {
   .content-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Field controls keep the existing glass, type and theme variables. */
+main, .panel, .result-list, .result-card, .content-grid, .suggestion-block,
+.search-hero, .selected-tags, .card-title-row > div, .astro-tool, .guide-list,
+.lesson-body, .learn-topics, .settings-strip, .equipment-list, details, select {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.topbar { margin-bottom: 12px }
+.topbar h1 { font-size: clamp(24px,6.6vw,34px) }
+.search-hero { gap: 10px }
+.suggestion-block .quick-actions, .repair {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.tag-chip, .setting-pill, .repair button, .clear-tags { min-height:40px; font-size: 15px; padding-inline: 12px }
+.repair button { border-radius: 999px; color: var(--text) }
+.repair button[aria-pressed=true], .ambient-on .tag-chip.selected, .tag-chip.selected, button[data-open-result]:not(.next-step) {
+  background:var(--text); color:var(--bg); border-color:var(--text)
+}
+.tag-chip.selected span {color:inherit}
+.result-card {padding: 14px 0; gap:9px}
+.panel {gap:12px}
+h2 {font-size:clamp(25px,6vw,31px);line-height:1.15}
+.card-title-row h3 {line-height:1.25;font-size:19px}
+.card-title-row button {flex:none}
+.first-step,.issue-hint,.dial-guide li,.advice-box li {color:var(--text)}
+.first-step {font-size:16px; font-weight:550}
+button.next-step, .lesson-link {
+  justify-self:start; background:transparent; color:var(--accent-2); border:none;
+  padding:0 2px; min-height:40px; text-align:left
+}
+.matches, .camera-facts {font-size:14px}
+.matches, .technique-strip .setting-pill {color: var(--text)}
+.lens-choice {min-height:32px; color:var(--text); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--line)}
+.dial-guide, .issue-hint, .warning {
+  border-inline-start:3px solid var(--accent-2);
+  padding:10px 12px; background:color-mix(in srgb,var(--bg) 84%,var(--accent-2) 16%)
+}
+.warning { border-color:var(--danger); color:var(--text) }
+.dial-guide p, .advice-box p {color:var(--text)}
+.dial-guide ol,.advice-box ol { padding-left:22px; margin:7px 0 }
+.dial-guide li,.advice-box li {padding:3px 0}
+.troubleshooting {display:grid; gap:10px; scroll-margin-top:16px}
+.advice-box {background:var(--panel)}
+.advice-box ol {margin:0}
+a, .lesson-link {color:var(--accent-2)}
+button,summary {cursor:pointer}
+:focus-visible {outline:3px solid var(--accent-2); outline-offset:2px}
+.ambient-on .tabbar {background:var(--nav-bg)}
+:root[data-theme=red] .learn-panel :is(button,.lesson-rule,.lesson-check,.field-exercise) {background:var(--panel);border-color:var(--line)}
+:root[data-theme=red] .learn-panel button.active {background:var(--active)}
+:root[data-theme=red] .ambient-field {display:none}
+@media (max-width: 480px) {
+  .topbar {flex-wrap:nowrap; align-items:center;gap:4px}
+  .header-actions {width:auto;gap:4px}
+  .header-actions button { min-width:31px; padding-inline:5px }
+  .theme-switch {grid-template-columns:repeat(3,31px); gap:1px; padding:2px}
+  .tag-chip, .setting-pill, .repair button {font-size:14px;padding-inline:10px}
+  .tabbar {padding-inline:6px}
+  .tabbar button {padding-inline:4px}
+  .settings-strip {gap:5px}
+  .learn-topics {display:flex;flex-wrap:wrap}
+  .exposure-grid, .lesson-scale {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exposure-grid strong {overflow-wrap:anywhere}
+  .exposure-plan,.astro-tool {max-width:100%; min-width:0}
+}
+@media (max-width: 350px) {
+  .topbar h1 {font-size:21px}
+  .app-shell {padding-inline:9px}
 }

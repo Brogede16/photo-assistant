@@ -1,40 +1,23 @@
-# Søgetaksonomi
+# Dansk søgning og tags
 
-Søgningen skal forstå almindeligt dansk uden AI. Den gør det ved at normalisere tekst, slå synonymer op og matche mod en kontrolleret taksonomi.
+En ny guide skal kunne findes fra både en sætning og tydelige knapper. Skriv fx »Hvordan får jeg bedre billeder af min familie juleaften i stuen?« eller vælg Juleaften og Familie.
 
-## Lag
+## Fra spørgsmål til tags
 
-1. Direkte match: `måne` finder måneguiden.
-2. Synonymer: `gråvejr` finder `overskyet`.
-3. Delvise ord: `fug` finder `fugl`.
-4. Simple stavefejl: kort Levenshtein-afstand for kendte termer.
-5. Taksonomi: `dyr` finder også fugle, hunde, primater osv.
-6. Kombinationer: `fugl mørkt langt væk` bliver til motiv + lys + afstand.
-7. Implikationer: `sover` betyder stille motiv, mens `danser` betyder aktiv bevægelse.
-8. Konflikter: et nyt afstands-, tids-, lys- eller bevægelsestag erstatter det gamle i samme gruppe.
+- `normalizeText` håndterer æ, ø, å, bindestreger, objektivnavne, nogle almindelige spørgsmål og negation af blitz. »Jeg får« og »af min far« bør hverken give får eller lang afstand.
+- Kendte fraser prioriteres. Et ukendt ord på 5–32 bogstaver uden tal kan rettes til ét entydigt kendt tag med samme første bogstav og højst én redigering eller ét nabobytte. Forslag bruger også begyndelsen af et ord.
+- Valgte knapper sendes med deres id. Nye ord læses særskilt. Ved Enter bliver de genkendte begreber til knapper. Den seneste værdi i samme `exclusiveGroup` erstatter den tidligere, fx blitz og uden blitz, objektiver eller ønskede og uønskede stjernespor.
+- Termer har `type`, `label` og evt. `synonyms`, `parent`, `implies`, `related`, `effects` og `requiresProfileMatch`. Der er 15 typer, som dækker motiv, sted, handling, stil, lys, udstyr, teknik, problem, hensigt, tid, bevægelse, vejr, afstand, retning og anledning.
+- Der gemmes ingen nye søgelogfiler. Søgning og klassifikation foregår lokalt.
 
-## Dimensioner
+## Filtrering og rækkefølge
 
-- Motiv: mennesker, børn, grupper, husdyr, vilde dyr, fugle, astro og events.
-- Handling: sover, spiser, griner, leger, poserer, danser, svømmer og kører.
-- Bevægelse: stille, rolig, aktiv, løber og flyver.
-- Sted: hjemme, udenfor, strand, skov, mark, by, gade, zoo, fest og natklub.
-- Tid: morgen, middag, eftermiddag, aften, skumring og nat.
-- Vejr: sol, regn, sne, tåge og blæst.
-- Lys: sol, overskyet, skygge, modlys, golden hour, blue hour, skumring, nat, indendørs.
-- Afstand: makro, close-up, nær, mellem og langt, med ærlig skelnen mellem close-up og ægte 1:1-makro.
-- Teknik: AI Servo, burst, manuel fokus, blitz bounce, Live View.
-- Problem: uskarpt, for mørkt, for lyst, grynet, fokus forkert, stjerner streger.
-- Udstyr: 80D, Sigma, 18-35, 70-300, Speedlite.
+Et eksplicit objektiv skal overlappe guidens udsnit. Uden blitz udelukker alle blitzprofiler. Blitz kræver en blitzprofil. En profil med `requiredTags` kan fx kræve direkte valg af en bestemt teknik. Der kontrolleres også for motiv, bevægelse, sted, lys, tidspunkt, afstand og vejr, når profilen angiver begrænsninger. Flere motiver kan give et delvist match. En manglende direkte forbindelse vises på kortet.
 
-## Ukendte søgninger
+Ordrette match får som udgangspunkt 4 point, staveforslag 2 og afledte signaler færre end deres ophav. Direkte motiver, handlinger og lys samt særlige kombinationer som gruppebilleder og koncert på afstand påvirker rangeringen. Profilens prioritet er et mindre tillæg. Appen viser op til otte guider og to personlige presets. Efter tagvalg kontrolleres næste foreslåede tag mod søgeresultater og udstyr.
 
-Hvis søgningen ikke giver stærke resultater, gemmes søgeteksten lokalt som ukendt term. Det kan senere eksporteres og bruges til at udvide synonymfilerne.
+Et problem alene kræver et motiv. Ved et umuligt valg vises mulige tags at fjerne. »For mørkt« på en guide bruger de aktive indstillinger. Et tryk ændrer ikke et gemt preset.
 
-## Triangulering
+## Kontrol
 
-Profilen giver et fotografisk udgangspunkt. De valgte tags lægges derefter på i faste lag: motiv og handling, bevægelse, lys, afstand, sted og tid. Hvert lag må kun ændre de indstillinger, det har faglig betydning for. Eksempelvis styrer bevægelse primært lukkertid, fokus og serieoptagelse, mens afstand styrer objektivprioritet. Astro og effektmotiver som fyrværkeri er beskyttede mod almindelige bevægelsesregler.
-
-Astro bruger samme klassifikation og samme resultatvisning som andre motiver. `Stjerner`, `Mælkevejen`, `Nordlys`, `Måne`, tidspunkt og afstand kan derfor kombineres som almindelige tags.
-
-Se [Validering af indstillinger](SETTING_VALIDATION.md) for kvalitetstjek, kilder og et gennemgået vandfaldseksempel.
+`tests/eos80d.test.mjs` afprøver hver knap og alle uordnede tagpar. For hvert par kontrolleres konfliktreglen eller søgningen og, hvis der er et resultat, kameraindstillingerne for det øverste forslag. Par uden en passende guide må gerne give tomt resultat. Dette beviser hverken den bedste fotografiske løsning eller dækning af alle sætninger. Mere komplekse spørgsmål kontrolleres særskilt før og efter tagvalg. `tests/browser.py` afprøver både tekst, tryk, fejlfinding og indlæsning offline.

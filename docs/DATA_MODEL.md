@@ -1,108 +1,32 @@
-# Datamodel
+# Datamodel i 0.33.1
 
-Photo Assistant består af små dataobjekter, der kan udvides uden at ændre appens UI.
+## Kilder i src/data
 
-## Camera
+| Fil | Formål |
+| --- | --- |
+| equipment/index.json | EOS 80D, knapper, procedurer, sensor, fire objektiver med brændvidde, lysstyrke ved begge ender, nærgrænse og IS samt 430EX II. |
+| situations/core-profiles.json | 219 profiler med stabile id’er i 25 familier. |
+| search/taxonomy.json | 246 termer med synonymer, relationer, konflikter, effekter og evt. udstyrs-id eller læringsemne. |
+| learn/lessons.json | Trin, valg og feedback i Lær. |
 
-```json
-{
-  "id": "canon-eos-80d",
-  "type": "camera",
-  "brand": "Canon",
-  "model": "EOS 80D",
-  "sensor": {
-    "format": "APS-C",
-    "cropFactor": 1.6
-  },
-  "capabilities": {
-    "manualMode": true,
-    "liveView": true,
-    "wifi": true,
-    "maxMechanicalFps": 7,
-    "flashSyncSpeed": "1/250"
-  },
-  "procedures": {
-    "setIso": ["Tryk ISO", "Drej Main Dial", "Bekræft"]
-  }
-}
-```
+## Sådan dannes et råd
 
-## Lens
+1. `searchProfiles` vælger kandidater ud fra tag-id’er og fri tekst. `matched` og `missing` forklarer det direkte match. Se [søgereglerne](SEARCH_TAXONOMY.md).
+2. `rankLenses` vægter et udtrykkeligt valgt objektiv, dækning af brændvidde, største tilgængelige åbning og `gearStrategy.preferredLensRoles`. `focalOverlap` afgrænser zoomområdet.
+3. `baseSettings` indeholder tekst eller et objekt med `start`, eventuelt `range` og `strategy`. `validPreset` vælger kompatible værdier. `triangulateScenario` anvender bevægelse, afstand og lys med respekt for `modePolicy` og særlige teknikker.
+4. `resolveCamera` i `src/lib/eos80d.js` anvender `motionShutter`, program, objektiv og `flashMode`. En variabel zoom bruger normalt den mindste dokumenterede åbning ved fuld zoom som grænse for største sikre åbning i et udsnit. I svagt lys kan den i stedet sættes præcist på den korte ende med tilhørende f-tal.
+5. `buildRecommendation` returnerer `settings`, `controls`, `scenarioDecisions`, `quickGuide` og `actions`. Ved ændrede eksponeringsværdier erstattes uforenelige faste guidebeskrivelser. `explainProblem` læser samme anbefaling og ændrer hverken kamera eller gemte værdier.
 
-```json
-{
-  "id": "sigma-18-35-f18-art",
-  "type": "lens",
-  "mount": "Canon EF-S compatible",
-  "focalLength": { "min": 18, "max": 35 },
-  "aperture": { "min": 1.8, "maxAtMinFocal": 1.8, "maxAtMaxFocal": 1.8 },
-  "stabilization": false,
-  "roles": ["astro", "low-light", "people", "wide"]
-}
-```
+## Tid og lys
 
-## SituationProfile
+- I M og Tv er `shutter` den valgte tid. I Av viser `shutterLabel` automatisk tid og evt. `target`. `minimum` er et forslag til menuen med Auto ISO uden blitz. P vælger både tid og blænde. B har sin egen timer.
+- `exposurePlan.perFrame` beskriver ét billede. `intervalSeconds` måles mellem to starter. 180 billeder med 20 sekunders eksponering og 22 sekunders interval tager omtrent 66 minutter. Ved flere end 99 billeder vælges antal 00, og man stopper selv. Intervaltimeren forudsætter lukket Live View.
+- Billedvinkel, stjernetider og intervalserier behandles hver for sig. Beregneren ændrer ingen gemte værdier.
 
-```json
-{
-  "id": "bird-flight-daylight",
-  "title": "Fugl i flugt",
-  "family": "fugle",
-  "subjects": ["bird"],
-  "conditions": {
-    "movement": ["fast", "flight"],
-    "light": ["daylight", "overcast"],
-    "distance": ["far"]
-  },
-  "gearStrategy": {
-    "preferredLensRoles": ["telephoto"]
-  },
-  "baseSettings": {
-    "mode": "M",
-    "shutter": { "start": "1/1600", "range": ["1/1000", "1/2500"] },
-    "aperture": { "strategy": "wide-open" },
-    "iso": "Auto"
-  },
-  "cameraActions": ["set-manual-mode", "set-ai-servo", "set-high-speed-continuous"]
-}
-```
+## Lokale data og opdatering
 
-## Preset
+`photoAssistant.presets` er fortsat en JSON-liste. `id`, `name`, `createdAt`, `source`, `badge`, `tags`, `settings`, `notes` og `baseProfileId` har samme betydning. Et preset kan påvirke samme profil eller, uden profil-id, en situation med mindst to sammenfaldende tags. Specialprofiler med fast ISO, blitz, sikkerhedsadvarsel, optageplan eller astro beskyttes. Brugeren ser, hvilke værdier der genbruges. Importen læser lokale metadata fra JPEG og TIFF-baserede filer som CR2. Selve fotoet gemmes ikke.
 
-Presets gemmes lokalt i browseren.
+Tema og baggrund gemmes fortsat under `photoAssistant.theme` og `photoAssistant.ambientEnabled`. En ren lokal test kræver en separat browserprofil eller en ny origin. En undermappe alene isolerer ikke localStorage. Enkeltfilen bruger sit eget `photoAssistant.test80d.`-præfiks.
 
-```json
-{
-  "id": "local-...",
-  "source": "user",
-  "badge": "MIT PRESET",
-  "name": "Aber i Zoo overskyet",
-  "settings": {
-    "camera": "Canon EOS 80D",
-    "lens": "Canon EF 70-300mm f/4-5.6 IS USM",
-    "focalLength": "235mm",
-    "aperture": "f/5.6",
-    "shutter": "1/800",
-    "iso": "1000"
-  },
-  "tags": ["monkey", "zoo", "overcast"]
-}
-```
-
-## ExposurePlan
-
-Lange aften- og Astro-forløb beskrives særskilt fra kameraets grundindstillinger:
-
-```json
-{
-  "timing": "60-90 min. efter solnedgang",
-  "perFrame": "20 sek.",
-  "frames": "180 billeder",
-  "interval": "0-1 sek. mellem billeder",
-  "total": "Ca. 60-63 min.",
-  "control": "EOS 80D intervaltimer",
-  "alternative": "Slå Long exposure noise reduction fra til serier"
-}
-```
-
-`perFrame` er den faktiske lukkertid. `total` er hele optagelsens varighed. Meget lange Astro-resultater bygges som udgangspunkt af en serie fremfor én ubrudt eksponering. EOS 80D har indbygget intervaltimer til interval og antal billeder; Canon Camera Connect bruges kun som fjernudløser eller til kontrolbilleder, ikke som automatisk intervalserie.
+Serviceworkeren gemmer én samlet udgave pr. sti og version. Hæv versionen i `service-worker.js` ved ændringer af cachede filer. Gammel kode kan blive i en åben fane, indtil alle tidligere faner er lukkede. Ved aktivering fjernes kun egne forældede cacheposter.

@@ -1,21 +1,78 @@
 {
   "lessons": [
     {
+      "id": "av",
+      "label": "Av i stuen",
+      "title": "Hvad betyder 60 i søgeren?",
+      "intro": "Du har valgt Av og f/2.2. Tallet 60 uden sekundtegn betyder 1/60 sekund. Ved spisebordet kan et grin allerede blive sløret. Hold øje med tallet til venstre i søgeren.",
+      "scale": [
+        {
+          "value": "60",
+          "label": "1/60 sek.",
+          "effect": "Stille pynt og støtte"
+        },
+        {
+          "value": "250",
+          "label": "1/250 sek.",
+          "effect": "Prøv til leg"
+        },
+        {
+          "value": "500",
+          "label": "1/500 sek.",
+          "effect": "Prøv til løb"
+        }
+      ],
+      "rule": "Vælg blænde med forhjulet i Av. Vil du selv holde både 1/250 og f/2, så vælg M og Auto ISO. Tryk ISO og drej til A.",
+      "exercise": "Prøv Sigma ved 24 mm. Vælg Av og f/2 med Auto ISO. Ret kameraet fra en lampe mod et ansigt og tryk halvt ned. Se tiden og ISO skifte. Prøv så M, 1/250 og f/2 med Auto ISO.",
+      "question": "Du ser 60 og et barn løber. Hvordan holder du tiden fast?",
+      "answers": [
+        "Drej baghjulet mod + i Av",
+        "Vælg M, 1/500 og f/2 med Auto ISO",
+        "Sænk ISO i Av"
+      ],
+      "correct": 1,
+      "feedback": "M fastholder tiden. Giv barnet mere lys, hvis Auto ISO rammer loftet."
+    },
+    {
       "id": "shutter",
       "label": "Lukkertid",
       "title": "Frys bevægelsen først",
       "intro": "Lukkertiden bestemmer, hvor længe bevægelsen bliver tegnet. Vælg efter motivets fart, før du bekymrer dig om ISO-støj.",
       "scale": [
-        { "value": "8s", "label": "Stjerner", "effect": "Stativ og helt stille kamera" },
-        { "value": "1/125", "label": "Roligt portræt", "effect": "Små bevægelser kan stadig ses" },
-        { "value": "1/500", "label": "Grin og dans", "effect": "Fryser almindelig aktivitet" },
-        { "value": "1/1000", "label": "Løb", "effect": "Fryser hurtig bevægelse" },
-        { "value": "1/1600", "label": "Fugl i flugt", "effect": "Fryser meget hurtig bevægelse" }
+        {
+          "value": "8s",
+          "label": "Stjerner",
+          "effect": "Stativ og helt stille kamera"
+        },
+        {
+          "value": "1/125",
+          "label": "Roligt portræt",
+          "effect": "Små bevægelser kan stadig ses"
+        },
+        {
+          "value": "1/500",
+          "label": "Grin og dans",
+          "effect": "Fryser almindelig aktivitet"
+        },
+        {
+          "value": "1/1000",
+          "label": "Løb",
+          "effect": "Fryser hurtig bevægelse"
+        },
+        {
+          "value": "1/1600",
+          "label": "Fugl i flugt",
+          "effect": "Fryser meget hurtig bevægelse"
+        }
       ],
-      "rule": "Hvis et motiv i bevægelse bliver sløret, har sensoren set bevægelsen for længe. Vælg først en kortere lukkertid, fx fra 1/250 til 1/500. Auto ISO hæver derefter følsomheden, så billedet ikke bliver mørkt. Det kan give mere billedstøj, men du bevarer det skarpe øjeblik.",
+      "rule": "Fra 1/250 til 1/500 halverer du lysmængden. Med samme blænde vil Auto ISO typisk fordoble ISO. Ved loftet kan billedet blive mørkt.",
       "exercise": "Fotografér en person, der går, ved 1/125, 1/500 og 1/1000. Sammenlign hænder og fødder.",
       "question": "Et barn løber mod dig. Hvad er det bedste startpunkt?",
-      "answers": ["1/30", "1/250", "1/1000"],
+      "answers": [
+        "1/30",
+        "1/250",
+        "1/1000"
+      ],
       "correct": 2,
       "feedback": "1/1000 er et sikkert startpunkt. Brug AI Servo og Auto ISO."
     },
@@ -25,33 +82,73 @@
       "title": "Styr lys og dybdeskarphed",
       "intro": "Et lavt f-tal giver mere lys og mindre dybdeskarphed. Et højere f-tal gør mere af motivet skarpt, men kræver mere lys eller højere ISO.",
       "scale": [
-        { "value": "f/1.8", "label": "Lavt lys", "effect": "Meget lille fokusområde" },
-        { "value": "f/2.8", "label": "Ét ansigt", "effect": "Blød baggrund" },
-        { "value": "f/5.6", "label": "Gruppe/close-up", "effect": "Mere arbejdsrum" },
-        { "value": "f/8", "label": "Makro/landskab", "effect": "Større dybdeskarphed" }
+        {
+          "value": "f/1.8",
+          "label": "Lavt lys",
+          "effect": "Meget lille fokusområde"
+        },
+        {
+          "value": "f/2.8",
+          "label": "Ét ansigt",
+          "effect": "Blød baggrund"
+        },
+        {
+          "value": "f/5.6",
+          "label": "Gruppe/close-up",
+          "effect": "Mere arbejdsrum"
+        },
+        {
+          "value": "f/8",
+          "label": "Makro/landskab",
+          "effect": "Større dybdeskarphed"
+        }
       ],
       "rule": "Brug ikke automatisk f/1.8. Til grupper og close-ups er f/5.6-f/8 ofte sikrere.",
       "exercise": "Fotografér tre ting på række ved f/1.8 og f/8 fra samme sted. Se hvor mange der bliver skarpe.",
       "question": "Fire personer står i to rækker. Hvilken blænde er sikrest?",
-      "answers": ["f/1.8", "f/2", "f/5.6"],
+      "answers": [
+        "f/1.8",
+        "f/2",
+        "f/5.6"
+      ],
       "correct": 2,
       "feedback": "f/5.6 giver væsentligt mere dybdeskarphed til flere ansigter."
     },
     {
       "id": "iso",
       "label": "ISO",
-      "title": "ISO er prisen for billedet",
-      "intro": "ISO gør ikke scenen lysere; den forstærker kameraets signal. Høj ISO giver mere støj, men kan redde en nødvendig lukkertid.",
+      "title": "Hvorfor bliver billedet grynet?",
+      "intro": "Blænde og tid styrer, hvor meget lys sensoren får. ISO påvirker, hvor lyst det gengives. Meget lidt lys giver støj i skyggerne, især hvis du lysner bagefter.",
       "scale": [
-        { "value": "100", "label": "Stærkt lys", "effect": "Reneste fil" },
-        { "value": "400", "label": "Overskyet", "effect": "Lav støj" },
-        { "value": "1600", "label": "Indendørs", "effect": "Synlig, brugbar støj" },
-        { "value": "3200+", "label": "Scene og nat", "effect": "Prioritér skarphed" }
+        {
+          "value": "100",
+          "label": "Stærkt lys",
+          "effect": "Reneste fil"
+        },
+        {
+          "value": "400",
+          "label": "Overskyet",
+          "effect": "Lav støj"
+        },
+        {
+          "value": "1600",
+          "label": "Indendørs",
+          "effect": "Synlig, brugbar støj"
+        },
+        {
+          "value": "3200+",
+          "label": "Scene og nat",
+          "effect": "Prioritér skarphed"
+        }
       ],
-      "rule": "Et skarpt billede ved ISO 3200 er normalt bedre end et sløret billede ved ISO 400.",
+      "rule": "Tilfør lys eller brug en større åbning først. Hold tiden kort nok til bevægelse. Højere ISO kan være det rigtige kompromis.",
       "exercise": "Tag samme stillestående motiv ved ISO 400, 1600 og 3200. Zoom ind på skyggerne.",
       "question": "Koncertbilledet er mørkt ved 1/500 og største blænde. Hvad ændrer du?",
-      "answers": ["Sænk ISO", "Hæv ISO", "Brug 1/30"],
+      "answers": [
+        "Sænk ISO",
+        "Hæv ISO",
+        "Brug 1/30"
+      ],
       "correct": 1,
       "feedback": "Hæv ISO. 1/30 ville sandsynligvis gøre musikeren uskarp."
     },
@@ -61,14 +158,30 @@
       "title": "Vælg fokus efter adfærd",
       "intro": "One Shot låser på et stille motiv. AI Servo følger et motiv, der ændrer afstand til kameraet.",
       "scale": [
-        { "value": "One Shot", "label": "Stille", "effect": "Portræt, produkt og landskab" },
-        { "value": "AI Servo", "label": "Bevægelse", "effect": "Børn, dyr, sport og scene" },
-        { "value": "Manuel", "label": "Præcision", "effect": "Astro og kontrolleret close-up" }
+        {
+          "value": "One Shot",
+          "label": "Stille",
+          "effect": "Portræt, produkt og landskab"
+        },
+        {
+          "value": "AI Servo",
+          "label": "Bevægelse",
+          "effect": "Børn, dyr, sport og scene"
+        },
+        {
+          "value": "Manuel",
+          "label": "Præcision",
+          "effect": "Astro og kontrolleret close-up"
+        }
       ],
       "rule": "Når afstanden ændrer sig, skal AI Servo have tid til at følge motivet. Hold fokus aktivt før udløseren trykkes helt ned.",
       "exercise": "Følg en gående person med AI Servo og tag korte serier. Se hvor ofte øjnene sidder skarpt.",
       "question": "En hund løber mod dig. Hvilken fokusmetode?",
-      "answers": ["One Shot", "AI Servo", "Manuel fokus"],
+      "answers": [
+        "One Shot",
+        "AI Servo",
+        "Manuel fokus"
+      ],
       "correct": 1,
       "feedback": "AI Servo følger den skiftende afstand til hunden."
     },
@@ -78,16 +191,40 @@
       "title": "Afstand ændrer mere end udsnittet",
       "intro": "Afstand påvirker objektivvalg, perspektiv, dybdeskarphed og hvor svært fokus bliver. Makro er en særlig disciplin, ikke bare meget zoom.",
       "scale": [
-        { "value": "Makro", "label": "Centimeter", "effect": "Ekstremt lille dybdeskarphed" },
-        { "value": "Close-up", "label": "Under 1 meter", "effect": "Detaljer og ansigt" },
-        { "value": "Nær", "label": "1-3 meter", "effect": "Portræt og små grupper" },
-        { "value": "Mellem", "label": "3-15 meter", "effect": "Miljø og events" },
-        { "value": "Langt", "label": "15+ meter", "effect": "Teleobjektiv og stabilitet" }
+        {
+          "value": "Makro",
+          "label": "Centimeter",
+          "effect": "Ekstremt lille dybdeskarphed"
+        },
+        {
+          "value": "Close-up",
+          "label": "Under 1 meter",
+          "effect": "Detaljer og ansigt"
+        },
+        {
+          "value": "Nær",
+          "label": "1-3 meter",
+          "effect": "Portræt og små grupper"
+        },
+        {
+          "value": "Mellem",
+          "label": "3-15 meter",
+          "effect": "Miljø og events"
+        },
+        {
+          "value": "Langt",
+          "label": "15+ meter",
+          "effect": "Teleobjektiv og stabilitet"
+        }
       ],
       "rule": "18-55mm er dit bedste nuværende close-up-valg. Ægte 1:1-makro kræver et makroobjektiv eller relevant tilbehør.",
       "exercise": "Fotografér samme genstand tæt på med 18-55mm og længere væk med 70-300mm. Sammenlign baggrund og perspektiv.",
       "question": "Du vil fotografere et insekt helt tæt på med dit nuværende kit. Hvad er mest præcist?",
-      "answers": ["Det er ægte 1:1-makro", "Det er close-up", "Brug altid 300mm"],
+      "answers": [
+        "Det er ægte 1:1-makro",
+        "Det er close-up",
+        "Brug altid 300mm"
+      ],
       "correct": 1,
       "feedback": "Det er close-up. Appen hjælper med dit kit uden at love ægte makroforstørrelse."
     },
@@ -97,23 +234,72 @@
       "title": "Hvad betyder P, Av, Tv, M og Bulb?",
       "intro": "Bogstaverne kommer fra Canons engelske betegnelser. Programmet fordeler arbejdet mellem dig og kameraet: Nogle gange vælger kameraet både blænde og lukkertid, andre gange låser du den indstilling, der er vigtigst for billedet.",
       "scale": [
-        { "value": "P", "label": "Programautomatik", "effect": "Kameraet vælger blænde og lukkertid" },
-        { "value": "Av", "label": "Blændeprioritet", "effect": "Du vælger f-tallet; kameraet vælger lukkertiden" },
-        { "value": "Tv", "label": "Lukkertidsprioritet", "effect": "Du vælger tiden; kameraet vælger blænden" },
-        { "value": "M", "label": "Manuel eksponering", "effect": "Du vælger både blænde og lukkertid" },
-        { "value": "Bulb", "label": "Lang eksponering", "effect": "Du bestemmer, hvor længe lukkeren er åben" }
+        {
+          "value": "P",
+          "label": "Programautomatik",
+          "effect": "Kameraet vælger blænde og lukkertid"
+        },
+        {
+          "value": "Av",
+          "label": "Blændeprioritet",
+          "effect": "Du vælger f-tallet; kameraet vælger lukkertiden"
+        },
+        {
+          "value": "Tv",
+          "label": "Lukkertidsprioritet",
+          "effect": "Du vælger tiden; kameraet vælger blænden"
+        },
+        {
+          "value": "M",
+          "label": "Manuel eksponering",
+          "effect": "Du vælger både blænde og lukkertid"
+        },
+        {
+          "value": "Bulb",
+          "label": "Lang eksponering",
+          "effect": "Du bestemmer, hvor længe lukkeren er åben"
+        }
       ],
       "explanations": [
-        { "value": "P", "name": "Programautomatik", "meaning": "Du koncentrerer dig om motivet. Kameraet vælger både blænde og lukkertid, mens du stadig kan bruge Auto ISO og eksponeringskompensation.", "bestFor": "Hurtige hverdagsbilleder, hvor øjeblikket er vigtigere end en bestemt teknisk effekt." },
-        { "value": "Av", "name": "Aperture value · blændeprioritet", "meaning": "Du vælger blænden, fx f/2.8. Kameraet vælger lukkertiden, der passer til lyset.", "bestFor": "Portrætter, grupper, close-up og landskab, hvor dybdeskarpheden er vigtigst. Hold øje med, at lukkertiden ikke bliver for langsom." },
-        { "value": "Tv", "name": "Time value · lukkertidsprioritet", "meaning": "Du vælger lukkertiden, fx 1/1000. Kameraet vælger den blænde, objektivet kan levere.", "bestFor": "Børn, dyr, sport, biler og anden bevægelse. Auto ISO hjælper, når lyset skifter." },
-        { "value": "M", "name": "Manual · manuel eksponering", "meaning": "Du låser både lukkertid og blænde. Med Auto ISO kan kameraet stadig tilpasse lysstyrken uden at ændre de to kreative valg.", "bestFor": "Koncert, scenelys og andre situationer, hvor bevægelse og blænde skal forblive ens gennem skiftende lys." },
-        { "value": "Bulb", "name": "Bulb · længere end 30 sekunder", "meaning": "Lukkeren er åben, indtil du stopper eksponeringen. Brug stativ og fjernudløser eller Canon Camera Connect.", "bestFor": "Stjernespor, meget mørke natmotiver og andre bevidst lange eksponeringer." }
+        {
+          "value": "P",
+          "name": "Programautomatik",
+          "meaning": "Du koncentrerer dig om motivet. Kameraet vælger både blænde og lukkertid, mens du stadig kan bruge Auto ISO og eksponeringskompensation.",
+          "bestFor": "Hurtige hverdagsbilleder, hvor øjeblikket er vigtigere end en bestemt teknisk effekt."
+        },
+        {
+          "value": "Av",
+          "name": "Aperture value · blændeprioritet",
+          "meaning": "Du vælger blænden, fx f/2.8. Kameraet vælger lukkertiden, der passer til lyset.",
+          "bestFor": "Portrætter, grupper, close-up og landskab, hvor dybdeskarpheden er vigtigst. Hold øje med, at lukkertiden ikke bliver for langsom."
+        },
+        {
+          "value": "Tv",
+          "name": "Time value · lukkertidsprioritet",
+          "meaning": "Du vælger lukkertiden, fx 1/1000. Kameraet vælger den blænde, objektivet kan levere.",
+          "bestFor": "Børn, dyr, sport, biler og anden bevægelse. Auto ISO hjælper, når lyset skifter."
+        },
+        {
+          "value": "M",
+          "name": "Manual · manuel eksponering",
+          "meaning": "Du låser både lukkertid og blænde. Med Auto ISO kan kameraet stadig tilpasse lysstyrken uden at ændre de to kreative valg.",
+          "bestFor": "Koncert, scenelys og andre situationer, hvor bevægelse og blænde skal forblive ens gennem skiftende lys."
+        },
+        {
+          "value": "Bulb",
+          "name": "Bulb · længere end 30 sekunder",
+          "meaning": "Vælg B på programhjulet. Brug Bulb timer til fx 60 sek. og stativ. Auto ISO bliver 400.",
+          "bestFor": "Én lang eksponering. Til stjernespor er en serie i M ofte lettere."
+        }
       ],
       "rule": "Spørg først: Hvad må ikke ændre sig? Vælg Av, når blænden og dybdeskarpheden er vigtigst. Vælg Tv, når lukkertiden og bevægelsen er vigtigst. Vælg M, når begge skal låses. Brug P, når kameraet gerne må klare begge, og Bulb når 30 sekunder ikke er langt nok.",
       "exercise": "Tag samme rolige portræt i P og Av ved f/2.8. Fotografér derefter en gående person i Tv ved 1/500. Se, hvilken indstilling du selv låser, og hvilken kameraet vælger.",
       "question": "Du fotograferer en kørende bil og vil sikre 1/1000. Hvilket program er enklest?",
-      "answers": ["P · Programautomatik", "Av · Blændeprioritet", "Tv · Lukkertidsprioritet"],
+      "answers": [
+        "P · Programautomatik",
+        "Av · Blændeprioritet",
+        "Tv · Lukkertidsprioritet"
+      ],
       "correct": 2,
       "feedback": "Tv betyder Time value. Du låser lukkertiden på 1/1000, mens kameraet vælger blænden."
     },
@@ -123,14 +309,30 @@
       "title": "Vælg hvor kameraet måler lyset",
       "intro": "Kameraets lysmåler forsøger at gøre alt til middelgråt. Det virker de fleste steder, men snyder sig selv ved sne, silhuetter og stærkt modlys. At vide, hvor og hvordan der måles, er nøglen til at rette det.",
       "scale": [
-        { "value": "Matrix/evaluerende", "label": "Standard", "effect": "Måler hele billedet, godt til jævnt lys" },
-        { "value": "Spot", "label": "Præcis", "effect": "Måler kun et lille punkt, godt til modlys og scenelys" },
-        { "value": "Centervægtet", "label": "Midten", "effect": "Vægter midten mest, en mellemting" }
+        {
+          "value": "Matrix/evaluerende",
+          "label": "Standard",
+          "effect": "Måler hele billedet, godt til jævnt lys"
+        },
+        {
+          "value": "Spot",
+          "label": "Præcis",
+          "effect": "Måler kun et lille punkt, godt til modlys og scenelys"
+        },
+        {
+          "value": "Centervægtet",
+          "label": "Midten",
+          "effect": "Vægter midten mest, en mellemting"
+        }
       ],
-      "rule": "Når baggrunden er meget lysere eller mørkere end motivet, brug spotmåling direkte på motivet — ellers regner kameraet baggrunden med og gør motivet forkert eksponeret. Kombinér med eksponeringskompensation, når selve motivet også er meget lyst eller mørkt, som sne eller en sort baggrund.",
+      "rule": "Evaluerende måling er et godt udgangspunkt. Spot måler midt i den optiske søger. Hvid sne kan kræve plus, en sort baggrund kan kræve minus. Tjek motivet.",
       "exercise": "Fotografér en person foran et vindue med hhv. matrix- og spotmåling. Sammenlign hvor meget mørkere ansigtet bliver med matrixmåling.",
       "question": "Du fotograferer en fugl i modlys, hvor himlen bag er meget lys. Hvad gør du?",
-      "answers": ["Brug matrixmåling og stol på kameraet", "Spotmål direkte på fuglen", "Skift til lavere ISO"],
+      "answers": [
+        "Brug matrixmåling og stol på kameraet",
+        "Spotmål direkte på fuglen",
+        "Skift til lavere ISO"
+      ],
       "correct": 1,
       "feedback": "Spotmåling på fuglen forhindrer den lyse himmel i at narre kameraet til at gøre fuglen for mørk."
     },
@@ -140,15 +342,35 @@
       "title": "Gør hvidt til hvidt igen",
       "intro": "Hvidbalance retter farven på lyset, så hvide ting ser hvide ud, uanset om lyset er varmt stearinlysskær eller koldt skyggeblåt. Auto hvidbalance rammer rigtigt det meste af tiden, men kan snydes af ensfarvet lys som bål, stearinlys eller natklub-scenelys.",
       "scale": [
-        { "value": "Auto (AWB)", "label": "De fleste situationer", "effect": "Kameraet gætter ud fra scenen" },
-        { "value": "Dagslys", "label": "Solskin udenfor", "effect": "Fast, neutral reference" },
-        { "value": "Skygge/overskyet", "label": "Blåligt lys", "effect": "Tilføjer varme for at neutralisere" },
-        { "value": "Kunstlys/Wolfram", "label": "Glødepærer, bål, stearinlys", "effect": "Fjerner den kraftige orange tone" }
+        {
+          "value": "Auto (AWB)",
+          "label": "De fleste situationer",
+          "effect": "Kameraet gætter ud fra scenen"
+        },
+        {
+          "value": "Dagslys",
+          "label": "Solskin udenfor",
+          "effect": "Fast, neutral reference"
+        },
+        {
+          "value": "Skygge/overskyet",
+          "label": "Blåligt lys",
+          "effect": "Tilføjer varme for at neutralisere"
+        },
+        {
+          "value": "Kunstlys/Wolfram",
+          "label": "Glødepærer, bål, stearinlys",
+          "effect": "Fjerner den kraftige orange tone"
+        }
       ],
       "rule": "Skyd RAW, når lyset er svært — bål, stearinlys, blandet kunstlys — så kan hvidbalancen rettes præcist bagefter uden tab af kvalitet. JPEG låser hvidbalancen fast i billedet med det samme.",
       "exercise": "Fotografér samme motiv i Auto, Dagslys og Skygge hvidbalance i blandet indendørslys. Se hvor forskellig farvetonen bliver.",
       "question": "Du fotograferer ved stearinlys, og billederne bliver meget orange. Hvad er den mest fleksible løsning?",
-      "answers": ["Skift til Dagslys hvidbalance", "Skyd RAW og ret hvidbalancen bagefter", "Brug altid Auto og accepter resultatet"],
+      "answers": [
+        "Skift til Dagslys hvidbalance",
+        "Skyd RAW og ret hvidbalancen bagefter",
+        "Brug altid Auto og accepter resultatet"
+      ],
       "correct": 1,
       "feedback": "RAW gemmer alle sensordata, så hvidbalancen kan justeres frit i efterbehandlingen uden at ødelægge billedet."
     },
@@ -158,14 +380,30 @@
       "title": "Vælg dit filformat",
       "intro": "EOS 80D kan gemme RAW, JPEG eller begge på én gang. RAW gemmer alle sensordata og giver mest frihed bagefter; JPEG er hurtigere at dele, men låser valg som hvidbalance og kontrast med det samme.",
       "scale": [
-        { "value": "JPEG", "label": "Hurtigt og delbart", "effect": "Mindre filer, straks klar til deling" },
-        { "value": "RAW", "label": "Mest kontrol", "effect": "Størst mulig kvalitet, kræver efterbehandling" },
-        { "value": "RAW+JPEG", "label": "Bedst af begge", "effect": "Kameraets standard — JPEG til hurtigt kig, RAW som sikkerhed" }
+        {
+          "value": "JPEG",
+          "label": "Hurtigt og delbart",
+          "effect": "Mindre filer, straks klar til deling"
+        },
+        {
+          "value": "RAW",
+          "label": "Mest kontrol",
+          "effect": "Størst mulig kvalitet, kræver efterbehandling"
+        },
+        {
+          "value": "RAW+JPEG",
+          "label": "Bedst af begge",
+          "effect": "Kameraets standard — JPEG til hurtigt kig, RAW som sikkerhed"
+        }
       ],
       "rule": "Brug RAW (eller RAW+JPEG), når lyset er svært, hvidbalancen usikker, eller billedet er værd at arbejde videre med — fx astro, koncert og modlys. JPEG alene er fint til hverdagsbilleder, hvor hurtighed betyder mere end den sidste kvalitet.",
       "exercise": "Skyd samme motiv i RAW+JPEG. Prøv at rette et forkert eksponeret eller forkert hvidbalanceret billede fra hver fil, og se hvor meget mere RAW-filen tåler.",
       "question": "Appen kan importere EXIF fra en billedfil. Hvilke formater læser den direkte?",
-      "answers": ["Kun RAW (CR2)", "JPEG, TIFF og Canon CR2", "Kun JPEG"],
+      "answers": [
+        "Kun RAW (CR2)",
+        "JPEG, TIFF og Canon CR2",
+        "Kun JPEG"
+      ],
       "correct": 1,
       "feedback": "Appen læser JPEG, TIFF og Canon CR2 (RAW fra EOS 80D) direkte. Skyder du RAW+JPEG, kan du importere JPEG-filen med samme EXIF-data."
     },
@@ -175,14 +413,30 @@
       "title": "Når lukkeren skal stå åben længe",
       "intro": "Lange lukkertider tegner bevægelse — blødt vand, lysspor, stjerner eller skyer — i stedet for at fryse den. Det kræver et stativ og ofte et ND-filter for at kunne bruge lange tider, selv i dagslys.",
       "scale": [
-        { "value": "1/4-2s", "label": "Blødt vand", "effect": "Vandfald og bølger uden ND i svagt lys" },
-        { "value": "4-30s", "label": "Lysspor og stjerner", "effect": "Biler, karruseller og stjernehimlen" },
-        { "value": "Flere minutter", "label": "Stjernespor, skyer i bevægelse", "effect": "Kræver ND-filter i dagslys eller Bulb om natten" }
+        {
+          "value": "1/4-2s",
+          "label": "Blødt vand",
+          "effect": "Vandfald og bølger uden ND i svagt lys"
+        },
+        {
+          "value": "4-30s",
+          "label": "Lysspor og stjerner",
+          "effect": "Biler, karruseller og stjernehimlen"
+        },
+        {
+          "value": "Flere minutter",
+          "label": "Stjernespor, skyer i bevægelse",
+          "effect": "Kræver ND-filter i dagslys eller Bulb om natten"
+        }
       ],
       "rule": "Uden ND-filter er lange lukkertider kun mulige, når lyset i forvejen er svagt (skygge, skumring, nat). Skal du bruge lange tider i klart dagslys — fx for at udjævne bølger eller skyer midt på dagen — kræver det et ND-filter for at undgå et helt overeksponeret billede.",
       "exercise": "Fotografér rindende vand ved 1/125, 1/4 sekund og 2 sekunder fra samme stativ-position. Sammenlign hvor blødt vandet bliver.",
       "question": "Du vil udjævne bølger ved stranden midt på en solrig dag. Hvad skal du bruge?",
-      "answers": ["Bare en langsommere lukkertid i Av", "Et ND-filter for at kunne bruge lang lukkertid uden overeksponering", "Højere ISO"],
+      "answers": [
+        "Bare en langsommere lukkertid i Av",
+        "Et ND-filter for at kunne bruge lang lukkertid uden overeksponering",
+        "Højere ISO"
+      ],
       "correct": 1,
       "feedback": "Uden ND-filter bliver billedet helt overeksponeret ved lange lukkertider i stærkt dagslys. Filtret reducerer lyset, så du kan bruge sekunder i stedet for brøkdele."
     }

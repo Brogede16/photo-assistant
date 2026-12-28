@@ -1,9 +1,10 @@
+import { shutterLabel } from "./lib/eos80d.js";
 import { readExifFromFile } from "./lib/exif.js";
 import { startAmbientField } from "./lib/ambient.js";
-import { maxStarShutterSeconds } from "./lib/astro.js";
+import { starTimes } from "./lib/astro.js";
 import { deletePreset, loadPresets, savePreset } from "./lib/presets.js";
 import { buildRecommendation, explainProblem, rankLenses } from "./lib/recommendations.js";
-import { consumeKnownTerms, findTermById, mergeTagIds, searchProfiles, suggestNextTags, termsToQuery } from "./lib/search.js";
+import { classifyQuery, findTermById, mergeTagIds, searchProfiles, suggestNextTags } from "./lib/search.js";
 
 const state = {
   equipment: null,
@@ -12,16 +13,16 @@ const state = {
   lessons: [],
   context: {},
   selectedResult: null,
+  currentCards: new Map(),
   searchText: "",
   selectedTagIds: [],
   activeClassification: null,
   presets: loadPresets(),
-  unknownSearches: loadUnknownSearches(),
-  selectedLearnTopic: "shutter",
+  selectedLearnTopic: "av",
   exposureTrainer: { shutter: 0, aperture: 0, iso: 0 },
   astroTool: {},
   theme: getInitialTheme(),
-  ambientEnabled: getInitialAmbientSetting()
+  ambientEnabled: getInitialTheme() !== "red" && getInitialAmbientSetting()
 };
 
 const app = document.querySelector("#app");
@@ -62,10 +63,10 @@ function render() {
     <header class="topbar">
       <div>
         <p class="eyebrow">Canon EOS 80D</p>
-        <h1>Photo Assistant</h1>
+        <h1>Fotohjælper</h1>
       </div>
       <div class="header-actions">
-        <button class="icon-button fx-toggle ${state.ambientEnabled ? "active" : ""}" data-action="toggle-ambient" aria-pressed="${state.ambientEnabled}" aria-label="${state.ambientEnabled ? "Sæt gradientens bevægelse på pause" : "Start gradientens bevægelse"}" title="${state.ambientEnabled ? "Gradient bevæger sig" : "Gradient er sat på pause"}"><span aria-hidden="true">${state.ambientEnabled ? "Ⅱ" : "▶"}</span></button>
+        <button ${state.theme==="red"?"disabled":""} class="icon-button fx-toggle ${state.ambientEnabled ? "active" : ""}" data-action="toggle-ambient" aria-pressed="${state.ambientEnabled}" aria-label="${state.ambientEnabled ? "Sæt gradientens bevægelse på pause" : "Start gradientens bevægelse"}" title="${state.ambientEnabled ? "Gradient bevæger sig" : "Gradient er sat på pause"}"><span aria-hidden="true">${state.ambientEnabled ? "Ⅱ" : "▶"}</span></button>
         <div class="theme-switch" aria-label="Tema">
           ${renderThemeButton("light", "☀", "Hvid baggrund")}
           ${renderThemeButton("dark", "◐", "Sort baggrund")}
@@ -78,12 +79,12 @@ function render() {
     <main>
       <section class="search-hero">
         <label for="search-input">Hvad vil du fotografere?</label>
-        <input id="search-input" type="search" autocomplete="off" placeholder="fx ko spiser langt væk på en mark" value="${escapeHtml(state.searchText)}" />
+        <input id="search-input" type="search" autocomplete="off" placeholder="Fx børn leger juleaften uden blitz" value="${escapeHtml(state.searchText)}" />
         <div class="selected-tags" aria-label="Valgte tags">
           ${renderSelectedTags()}
         </div>
         <div class="suggestion-block">
-          <p class="section-kicker">Tags</p>
+          <p class="section-kicker">Tilføj tags</p>
           <div class="quick-actions">
             ${renderSuggestedTags()}
           </div>
@@ -102,30 +103,58 @@ function render() {
 
   bindShellEvents();
   renderHome();
-  if (state.ambientEnabled) stopAmbientField = startAmbientField(document.querySelector(".ambient-field"));
+  if (state.ambientEnabled && state.theme !== "red") stopAmbientField = startAmbientField(document.querySelector(".ambient-field"));
 }
 
-function renderHome(results = null) {
+function search(query = state.searchText, ids = state.selectedTagIds) {
+  return searchProfiles(query, state.profiles, state.taxonomy, state.presets, state.equipment, ids);
+}
+
+function renderHome() {
   stopCamera3D?.();
   stopCamera3D = null;
+  state.selectedResult = null;
+  state.currentCards.clear();
   const content = document.querySelector("#content");
-  const query = currentSearchQuery();
-  const defaultSearch = searchProfiles(query || "stjerner nordlys måne fugl dyr mennesker", state.profiles, state.taxonomy, state.presets);
-  if (!state.activeClassification) state.activeClassification = defaultSearch.classification;
+  const query = state.searchText || state.selectedTagIds.length;
+  const { classification, results } = search();
+  state.activeClassification = classification;
   setSearchVisibility(true);
-  const resultList = results || defaultSearch.results.slice(0, 4);
-
+  const defaults = ["family-table","children-playing-indoor","aurora-weak","concert-indoor-stage"];
+  const list = query ? [...results.filter(r=>r.type==="official").slice(0,8),...results.filter(r=>r.type==="preset").slice(0,2)] : defaults.map(id => ({
+    type:"official", item:state.profiles.find(p=>p.id===id)
+  }));
+  const intent = classification.matches.find(t=>t.lesson);
+  const issue = classification.matches.find(t=>t.type==="problem");
+  const corrected = classification.matches.filter(t=>t.corrected).map(t=>t.label);
   content.innerHTML = `
     <section class="panel">
       <div class="panel-header">
-        <h2>${query ? "Anbefalinger til din situation" : "Guides"}</h2>
+        <h2>${query ? "Dit udgangspunkt" : "Prøv en guide"}</h2>
+        ${corrected.length ? `<p>Fortolket som ${corrected.join(" · ")}</p>` : ""}
+        ${intent ? `<button class="lesson-link" data-lesson="${intent.lesson}">Lær om ${intent.label} på 80D →</button>` : ""}
       </div>
+      ${issue && ["too-dark","too-bright"].includes(issue.id) && !list.length && intent?.mode ? `<div class="advice-box"><strong>${issue.label} i ${intent.mode}</strong>
+        <p>${intent.mode==="M" ? issue.id==="too-dark"
+          ? "Med Auto ISO uden blitz trykker du Q og vælger eksponeringsskalaen mod plus. Med fast ISO skal du ændre lys, ISO, blænde eller tid."
+          : "Med Auto ISO uden blitz trykker du Q og vælger eksponeringsskalaen mod minus. Med fast ISO kan du prøve lavere ISO eller kortere tid."
+          : `Tryk udløseren halvt ned. Drej baghjulet ét lille trin mod ${issue.id==="too-dark"?"plus":"minus"}. Tjek motivet og nulstil bagefter.`}</p></div>` : ""}
       <div class="result-list">
-        ${resultList.length ? resultList.map(renderResultCard).join("") : renderEmptyResults(query)}
+        ${list.some(r=>r.type==="official") ? "" : renderEmptyResults(query,issue)}
+        ${list.map(renderResultCard).join("")}
       </div>
     </section>
   `;
   bindResultEvents();
+  content.querySelector("[data-lesson]")?.addEventListener("click",()=>{
+    state.selectedLearnTopic=intent.lesson;
+    document.querySelector('[data-view="learn"]').click();
+    window.scrollTo(0,0);
+  });
+}
+
+function updateTab(view) {
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
 }
 
 function renderSelectedTags() {
@@ -142,7 +171,7 @@ function renderSelectedTags() {
 }
 
 function renderSuggestedTags() {
-  const suggestions = suggestNextTags(currentSearchQuery(), state.profiles, state.taxonomy, state.selectedTagIds, 9);
+  const suggestions = suggestNextTags(state.searchText, state.profiles, state.taxonomy, state.selectedTagIds, state.selectedTagIds.length>2 ? 5 : 9, state.equipment);
   return suggestions.map((term) => `<button class="tag-chip" data-add-tags="${term.id}">${term.label}</button>`).join("");
 }
 
@@ -153,6 +182,7 @@ function renderThemeButton(theme, icon, label) {
 function renderPresets() {
   stopCamera3D?.();
   stopCamera3D = null;
+  updateTab("presets");
   setSearchVisibility(false);
   const content = document.querySelector("#content");
   content.innerHTML = `
@@ -250,7 +280,11 @@ function renderLearn() {
   document.querySelectorAll("[data-exposure-control]").forEach((input) => {
     input.addEventListener("input", () => {
       state.exposureTrainer[input.dataset.exposureControl] = Number(input.value);
-      renderLearn();
+      const template=document.createElement("template");
+      template.innerHTML=renderExposureTrainer();
+      for (const selector of [".trainer-readout",".trainer-balance"]) {
+        document.querySelector(selector).replaceWith(template.content.querySelector(selector));
+      }
     });
   });
 }
@@ -260,7 +294,7 @@ function renderExposureTrainer() {
   const total = shutter + aperture + iso;
   const base = {
     shutter: valueFromStops(["1/4000", "1/2000", "1/1000", "1/500", "1/250", "1/125", "1/60", "1/30", "1/15", "1/8", "1/4"], shutter),
-    aperture: valueFromStops(["f/16", "f/11", "f/8", "f/5.6", "f/4", "f/2.8", "f/2", "f/1.8"], aperture),
+    aperture: valueFromStops(["f/16", "f/11", "f/8", "f/5.6", "f/4", "f/2.8", "f/2"], aperture),
     iso: valueFromStops(["ISO 100", "ISO 200", "ISO 400", "ISO 800", "ISO 1600", "ISO 3200", "ISO 6400"], iso)
   };
   return `
@@ -268,7 +302,7 @@ function renderExposureTrainer() {
       <div>
         <p class="section-kicker">Hvad sker der hvis jeg ændrer denne?</p>
         <h3>Eksponering hænger sammen</h3>
-        <p>Flyt én skyder. Appen viser, hvor meget lys du har tilføjet eller fjernet, og hvad du kan gøre for at holde samme lysmængde.</p>
+        <p>Prøv hele trin i M med Sigma. Tid og blænde styrer lyset på sensoren. ISO ændrer billedets lysstyrke. Prøv at gøre tiden ét trin kortere og hæve ISO ét trin.</p>
       </div>
       <div class="trainer-readout">
         <span>${base.shutter}</span>
@@ -279,7 +313,7 @@ function renderExposureTrainer() {
       ${renderExposureSlider("aperture", "Blænde", "Mindre åbning", "Mere åbning")}
       ${renderExposureSlider("iso", "ISO", "Lavere ISO", "Højere ISO")}
       <div class="trainer-balance ${total === 0 ? "balanced" : ""}">
-        <strong>${total === 0 ? "Samme lysmængde" : `${Math.abs(total)} stop ${total > 0 ? "lysere" : "mørkere"}`}</strong>
+        <strong>${total === 0 ? "Samme lysstyrke" : `${Math.abs(total)} stop ${total > 0 ? "lysere" : "mørkere"}`}</strong>
         <p>${exposureAdvice(total)}</p>
       </div>
     </section>
@@ -305,12 +339,13 @@ function valueFromStops(values, stops) {
 
 function exposureAdvice(total) {
   if (total === 0) return "Du har balanceret ændringerne. Billedet bør blive cirka lige lyst, men bevægelse, dybdeskarphed og støj ændrer sig.";
-  if (total > 0) return "Billedet bliver lysere. For at holde samme lys: vælg hurtigere lukkertid, mindre blændeåbning eller lavere ISO.";
-  return "Billedet bliver mørkere. For at holde samme lys: vælg længere lukkertid, større blændeåbning eller højere ISO.";
+  if (total > 0) return "Billedet bliver lysere. For samme lysstyrke, vælg hurtigere lukkertid, mindre blændeåbning eller lavere ISO.";
+  return "Billedet bliver mørkere. For samme lysstyrke, vælg længere lukkertid, større blændeåbning eller højere ISO.";
 }
 
 function lessonProcedureIds(lessonId) {
   return {
+    av: ["setAvMode","setMinimum","setCompensation","setIso"],
     shutter: ["setManualMode", "setShutter"],
     aperture: ["setAvMode", "setAperture"],
     iso: ["setIso"],
@@ -326,6 +361,8 @@ function renderEquipment() {
   stopCamera3D?.();
   stopCamera3D = null;
   const content = document.querySelector("#content");
+  setSearchVisibility(false);
+  updateTab("");
   const controls = state.equipment.cameras[0]?.controlsReference || [];
   content.innerHTML = `
     <section class="panel">
@@ -335,8 +372,8 @@ function renderEquipment() {
       </div>
       <div class="equipment-list">
         ${state.equipment.cameras.map((item) => `<article><strong>${item.brand} ${item.model}</strong><p>APS-C · crop ${item.sensor.cropFactor} · ${item.capabilities.maxMechanicalFps} fps</p></article>`).join("")}
-        ${state.equipment.lenses.map((item) => `<article><strong>${item.brand} ${item.model}</strong><p>${item.roles.join(" · ")}</p></article>`).join("")}
-        ${state.equipment.flashes.map((item) => `<article><strong>${item.brand} ${item.model}</strong><p>${item.roles.join(" · ")}</p></article>`).join("")}
+        ${state.equipment.lenses.map((item) => `<article><strong>${item.brand} ${item.model}</strong><p>${item.stabilization ? "Med IS" : "Uden IS"} · nærgrænse ${item.minimumFocusM.toLocaleString("da")} m · ${item.notes[0]}</p></article>`).join("")}
+        ${state.equipment.flashes.map((item) => `<article><strong>${item.brand} ${item.model}</strong><p>E-TTL · synk op til 1/250 uden HSS</p></article>`).join("")}
       </div>
       ${controls.length ? `
         <div class="panel-header">
@@ -403,24 +440,31 @@ function showCamera3DFallback(canvas) {
 function renderResultCard(result, index) {
   if (result.type === "preset") return renderPresetCard(result.item, result.score);
   const recommendation = buildRecommendation(result.item, state.equipment, { ...state.context, classification: state.activeClassification, presetInfluence: result.presetInfluence });
+  state.currentCards.set(result.item.id,recommendation);
+  const problems = state.activeClassification.matches.filter(t=>t.type==="problem");
   return `
     <article class="result-card" data-result-index="${index}">
       <div class="card-title-row">
         <div>
-          ${result.presetInfluence ? `<p class="badge">Dit preset påvirker guiden</p>` : ""}
+          ${recommendation.presetUsed ? `<p class="badge">Dit preset påvirker guiden</p>` : ""}
           <h3>${result.item.title}</h3>
         </div>
         <button data-open-result="${result.item.id}">Åbn</button>
       </div>
+      ${result.item.warning ? `<p class="warning">${result.item.warning}</p>` : ""}
+      ${result.matched?.length ? `<p class="matches">${result.matched.join(" · ")}${result.missing.length ? `<br>Uden direkte match på ${result.missing.join(", ")}` : ""}</p>` : ""}
       <button class="lens-choice" data-explain-lens="${result.item.id}">${recommendation.lens.brand} ${recommendation.lens.model}</button>
       <div class="settings-strip" aria-label="Kameraindstillinger">
         ${renderSettingPill("mode", recommendation.settings.mode, result.item.id)}
-        ${renderSettingPill("shutter", recommendation.settings.shutter, result.item.id)}
-        ${renderSettingPill("aperture", recommendation.settings.aperture, result.item.id)}
+        ${renderSettingPill("shutter", shutterLabel(recommendation.settings), result.item.id)}
+        ${renderSettingPill("aperture", recommendation.settings.aperture === "Auto" ? "Blænde Auto" : recommendation.settings.aperture, result.item.id)}
         ${renderSettingPill("iso", recommendation.settings.iso, result.item.id)}
         ${recommendation.settings.exposureCompensation ? renderSettingPill("exposureCompensation", recommendation.settings.exposureCompensation, result.item.id) : ""}
       </div>
       <div class="setting-explanation" aria-live="polite"></div>
+      ${index===0 ? `<p class="first-step">${recommendation.controls[0]} ${recommendation.flash ? recommendation.settings.flash : ""}</p>
+        ${problems.map(t=>`<p class="issue-hint"><strong>${t.label}</strong> · ${explainProblem(t.id,recommendation).advice[0]}</p>`).join("")}
+        <button class="next-step" data-open-result="${result.item.id}" data-trouble="too-dark">For mørkt? Se næste trin →</button>` : ""}
       ${recommendation.exposurePlan ? `<p class="exposure-summary">${recommendation.exposurePlan.perFrame} pr. billede · ${recommendation.exposurePlan.total} samlet</p>` : ""}
     </article>
   `;
@@ -432,23 +476,24 @@ function renderPresetCard(preset) {
       <div class="card-title-row">
         <div>
           <p class="badge personal">★ MIT PRESET</p>
-          <h3>${preset.name}</h3>
+          <h3>${escapeHtml(preset.name)}</h3>
         </div>
       </div>
-      <p>${preset.notes || "Eget preset gemt lokalt."}</p>
+      <p>${escapeHtml(preset.notes || "Eget preset gemt lokalt.")}</p>
       ${preset.baseProfileId ? `<p class="preset-effect">Kan påvirke matchende guides som lokalt udgangspunkt.</p>` : ""}
       <div class="settings-strip">
         ${renderPresetSettings(preset.settings)}
       </div>
       <div class="quick-actions">
-        <button data-edit-preset="${preset.id}">Ret navn</button>
-        <button data-delete-preset="${preset.id}">Slet</button>
+        <button data-edit-preset="${escapeHtml(preset.id)}">Ret navn</button>
+        <button data-delete-preset="${escapeHtml(preset.id)}">Slet</button>
       </div>
     </article>
   `;
 }
 
 function renderPresetSettings(settings = {}) {
+  if (settings.target || settings.mode==="P" && settings.raw) settings = {...settings,shutter:shutterLabel(settings)};
   const labels = {
     camera: "Kamera",
     lens: "Objektiv",
@@ -464,7 +509,7 @@ function renderPresetSettings(settings = {}) {
   const order = ["mode", "focalLength", "shutter", "aperture", "iso", "focus", "drive", "camera", "lens", "dateTime"];
   const values = order
     .filter((key) => settings[key])
-    .map((key) => `<span><small>${labels[key]}</small>${key === "iso" && !String(settings[key]).startsWith("ISO") ? `ISO ${settings[key]}` : settings[key]}</span>`);
+    .map((key) => `<span><small>${labels[key]}</small>${escapeHtml(key === "iso" && !String(settings[key]).startsWith("ISO") ? `ISO ${settings[key]}` : settings[key])}</span>`);
   return values.length ? values.join("") : "<span>Ingen læsbare værdier</span>";
 }
 
@@ -473,47 +518,75 @@ function renderSettingPill(key, value, profileId) {
   return `<button class="setting-pill" data-explain-setting="${key}" data-setting-value="${escapeHtml(value)}" data-profile-id="${profileId}">${escapeHtml(display)}</button>`;
 }
 
-function renderEmptyResults(query) {
-  rememberUnknownSearch(query);
+function renderEmptyResults(query,issue) {
+  const hints = issue ? ["family","christmas","child","concert","stars","food"] : [];
+  const matches = state.activeClassification.matches.filter(m=>!m.implied);
+  const fixes = matches.filter(t=>search("",matches.filter(m=>m!==t).map(m=>m.id)).results.some(r=>r.type==="official")).slice(0,4);
   return `
     <article class="empty-state">
-      <h3>Ingen guide matcher endnu</h3>
-      <p>Prøv at gøre situationen lidt bredere med tags som motiv, sted, lys eller bevægelse. Søgningen er gemt lokalt, så vi kan se hvilke scenarier appen mangler.</p>
+      <h3>${issue ? `${issue.label} · vælg motiv og lys` : "Ingen sikker kombination"}</h3>
+      <p>${state.activeClassification.conflictingPlace ? "Vælg enten et sted inde eller ude." : issue ? "Vælg situationen, så du får trin til dit program og objektiv." : "Prøv at fjerne ét tag, eller vælg motivet først. Vi viser kun guider, der kan bruges med det valgte udstyr."}</p>
+      <div class="repair">
+        ${hints.map(id=>`<button data-repair="${id}">${findTermById(state.taxonomy,id).label}</button>`).join("")}
+        ${fixes.map(t=>`<button data-relax="${t.id}">Prøv uden ${t.label}</button>`).join("")}
+      </div>
     </article>
   `;
 }
 
-function openResult(profileId) {
-  const profile = state.profiles.find((item) => item.id === profileId);
-  const currentResult = searchProfiles(currentSearchQuery(), state.profiles, state.taxonomy, state.presets).results.find((result) => result.type === "official" && result.item.id === profileId);
-  const recommendation = buildRecommendation(profile, state.equipment, { ...state.context, classification: state.activeClassification, presetInfluence: currentResult?.presetInfluence });
+function openResult(profileId,problem) {
+  const profile = state.profiles.find(item=>item.id===profileId);
+  const recommendation = state.currentCards.get(profileId);
+  state.selectedResult=profileId;
+  setSearchVisibility(false);
+  const settings = recommendation.settings;
+  const symptoms = [["too-dark","For mørkt"],["noise","Grynet"],["blurry","Uskarpt"],["too-bright","For lyst"],["wrong-colors","Gule farver"],["missed-focus","Forkert fokus"],["flicker","Striber"]];
   const content = document.querySelector("#content");
   content.innerHTML = `
     <section class="panel detail-panel">
       <button class="text-button" data-action="back-home">Tilbage</button>
       <p class="section-kicker">${formatFamily(profile.family)}</p>
       <h2>${profile.title}</h2>
+      ${profile.warning ? `<p class="warning">${profile.warning}</p>` : ""}
       <p class="hero-setting">${recommendation.lens.brand} ${recommendation.lens.model}</p>
       <div class="settings-strip large">
         ${renderSettingPill("mode", recommendation.settings.mode, profile.id)}
         ${renderSettingPill("focalLength", recommendation.settings.focalLength, profile.id)}
-        ${renderSettingPill("shutter", recommendation.settings.shutter, profile.id)}
-        ${renderSettingPill("aperture", recommendation.settings.aperture, profile.id)}
+        ${renderSettingPill("shutter", shutterLabel(recommendation.settings), profile.id)}
+        ${renderSettingPill("aperture", recommendation.settings.aperture === "Auto" ? "Blænde Auto" : recommendation.settings.aperture, profile.id)}
         ${renderSettingPill("iso", recommendation.settings.iso, profile.id)}
         ${recommendation.settings.exposureCompensation ? renderSettingPill("exposureCompensation", recommendation.settings.exposureCompensation, profile.id) : ""}
       </div>
       <div class="setting-explanation detail-explanation" aria-live="polite"></div>
+      <section class="dial-guide">
+        <p class="section-kicker">På dit 80D · standardknapper</p>
+        <ol>${recommendation.controls.map(step=>`<li>${step}</li>`).join("")}</ol>
+        <p>${settings.focus} · ${settings.area} · ${settings.flash}</p>
+      </section>
+      <section class="troubleshooting">
+        <h3>Efter første billede</h3>
+        <div class="repair">${symptoms.map(([id,label])=>`<button data-problem="${id}" aria-pressed="false">${label}</button>`).join("")}</div>
+        <div id="problem-output" aria-live="polite"></div>
+      </section>
       <div class="settings-strip technique-strip">
         ${renderSettingPill("focus", recommendation.settings.focus, profile.id)}
         ${renderSettingPill("drive", recommendation.settings.drive, profile.id)}
         ${recommendation.flash ? renderSettingPill("flash", recommendation.flash.model, profile.id) : ""}
       </div>
+      <p class="camera-facts">${settings.metering} · ${settings.raw} · ${settings.whiteBalance}<br>${settings.stabilization}</p>
       ${renderExposurePlan(recommendation.exposurePlan)}
       ${renderAstroShutterTool(profile, recommendation)}
-      ${recommendation.scenarioDecisions.length ? `<div class="scenario-decisions"><p class="section-kicker">Sådan hænger dine tags sammen</p><ul>${recommendation.scenarioDecisions.map((item) => `<li>${item}</li>`).join("")}</ul></div>` : ""}
+      ${recommendation.scenarioDecisions.length ? `<div class="scenario-decisions"><p class="section-kicker">Sådan hænger dine tags sammen</p><ul>${recommendation.scenarioDecisions.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>` : ""}
       <h3>Hurtig guide</h3>
-      <ol>${profile.quickGuide.map((step) => `<li>${step}</li>`).join("")}</ol>
-      ${renderFieldGuide(profile)}
+      <ol>${recommendation.quickGuide.map((step) => `<li>${step}</li>`).join("")}</ol>
+      ${recommendation.adapted ? "" : renderFieldGuide(profile)}
+      ${recommendation.notes.map(note=>`<p>${note}</p>`).join("")}
+      <details><summary>Kamerafakta og kilder</summary>
+        <p>Værdierne er forslag til et prøvebillede. Lyset måles af kameraet. Kilder åbner online.</p>
+        <p><a href="https://gdlp01.c-wss.com/gds/4/0300022454/01/eos80d-im-en.pdf#page=${profile.exposurePlan?.intervalSeconds?223:settings.mode==="Bulb"?204:settings.mode==="Av"?153:settings.mode==="M"?197:190}">Canon EOS 80D · instruktionsbog</a></p>
+        ${recommendation.flash ? '<a href="https://downloads.canon.com/cpr/software/camera/Speedlite-430EXII.pdf#page=19">430EX II · indirekte blitz</a>' : ""}
+        ${profile.warning ? '<a href="https://science.nasa.gov/eclipses/safety/">NASA · solfilter og sikkerhed</a>' : ""}
+      </details>
       <h3>Vis mig præcis hvordan</h3>
       <div class="guide-list">
         ${recommendation.actions
@@ -521,37 +594,42 @@ function openResult(profileId) {
           .map((action) => `<details><summary>${labelProcedure(action.id)}</summary><ol>${action.steps.map((step) => `<li>${step}</li>`).join("")}</ol></details>`)
           .join("")}
       </div>
-      <h3>Det virkede ikke</h3>
-      <div class="quick-actions">
-        <button data-problem="too-dark">For mørkt</button>
-        <button data-problem="too-bright">For lyst</button>
-        <button data-problem="blurry">Uskarpt</button>
-        <button data-problem="noise">Grynet</button>
-        <button data-problem="wrong-colors">Forkerte farver</button>
-      </div>
-      <div id="problem-output"></div>
       <button data-save-official="${profile.id}">Gem som mit preset</button>
     </section>
   `;
-  document.querySelector('[data-action="back-home"]').addEventListener("click", () => renderHome());
-  document.querySelectorAll("[data-problem]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const explanation = explainProblem(button.dataset.problem, recommendation);
-      document.querySelector("#problem-output").innerHTML = `<div class="advice-box"><strong>${explanation.title}</strong><ul>${explanation.advice.map((line) => `<li>${line}</li>`).join("")}</ul></div>`;
+  document.querySelector('[data-action="back-home"]').addEventListener("click", () => {
+    renderHome();
+    window.scrollTo(0,0);
+  });
+  const showProblem = id => {
+    const explanation = explainProblem(id,recommendation);
+    document.querySelectorAll("[data-problem]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.problem===id));
+    document.querySelector("#problem-output").innerHTML=`<div class="advice-box"><strong>${explanation.title}</strong><ol>${explanation.advice.map(line=>`<li>${escapeHtml(line)}</li>`).join("")}</ol></div>`;
+  };
+  document.querySelectorAll("[data-problem]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      showProblem(button.dataset.problem);
+      const output=document.querySelector("#problem-output");
+      if(output.getBoundingClientRect().bottom > window.innerHeight-80) document.querySelector(".troubleshooting").scrollIntoView();
     });
   });
+  const initial = problem || state.activeClassification.facets.problem?.[0];
+  if(initial) showProblem(initial==="trailing"?"blurry":initial);
+  window.scrollTo(0,0);
+  if(problem) document.querySelector(".troubleshooting").scrollIntoView();
   document.querySelector("[data-save-official]").addEventListener("click", () => {
     const name = prompt("Navn til dit preset", `${profile.title} - mit preset`);
     if (!name) return;
     savePreset({
       name,
       settings: recommendation.settings,
-      tags: [...new Set([...state.selectedTagIds, ...(profile.subjects || [])])],
+      tags: [...new Set([...state.activeClassification.matches.filter(m=>!m.implied).map(m=>m.id), ...(profile.subjects || [])])],
       notes: `Baseret på ${profile.title}`,
       baseProfileId: profile.id
     });
     state.presets = loadPresets();
     renderPresets();
+    window.scrollTo(0,0);
   });
   bindResultEvents();
   bindAstroTool(profile.id);
@@ -567,14 +645,13 @@ function renderAstroShutterTool(profile, recommendation) {
   };
   const lens = lenses.find((item) => item.id === selected.lensId) || lenses[0];
   const focal = clamp(Number(selected.focalLength) || lens.focalLength.min, lens.focalLength.min, lens.focalLength.max);
-  const maxSeconds = maxStarShutterSeconds(focal, camera.sensor.cropFactor);
-  const cautiousSeconds = Math.max(1, Math.floor(maxSeconds * 0.75));
+  const { maxSeconds, cautiousSeconds } = starTimes(focal,camera.sensor.cropFactor);
   return `
     <section class="astro-tool" data-astro-profile="${profile.id}">
       <div>
         <p class="section-kicker">Astro-tjek</p>
-        <h3>Maks lukkertid før stjerner trækker spor</h3>
-        <p>Vælg objektiv og brændvidde. Brug det forsigtige tal, hvis stjernerne skal være helt små prikker.</p>
+        <h3>Prøv dig frem til skarpe stjerner</h3>
+        <p>Separat regnehjælp. 400-reglen giver et skøn. Start kortere og kontrollér ved 100 %. Retning og forstørrelse betyder noget.</p>
       </div>
       <label>
         Objektiv
@@ -583,15 +660,15 @@ function renderAstroShutterTool(profile, recommendation) {
         </select>
       </label>
       <label class="exposure-slider">
-        <span>Brændvidde: ${focal}mm</span>
+        <span data-focal-label>Brændvidde · ${focal} mm</span>
         <input data-astro-focal type="range" min="${lens.focalLength.min}" max="${lens.focalLength.max}" step="1" value="${focal}" />
         <small>${lens.focalLength.min}-${lens.focalLength.max}mm på ${lens.model}</small>
       </label>
       <div class="astro-readout">
-        <div><span>Forsigtigt</span><strong>${cautiousSeconds}s</strong></div>
-        <div><span>Øvre grænse</span><strong>${maxSeconds}s</strong></div>
+        <div><span>Prøv først</span><strong data-cautious>${cautiousSeconds}s</strong></div>
+        <div><span>400-regel · afrundet ned</span><strong data-limit>${maxSeconds}s</strong></div>
       </div>
-      <p>På EOS 80D ganger crop-faktoren brændvidden med ${camera.sensor.cropFactor}. Ved ${focal}mm svarer det til cirka ${Math.round(focal * camera.sensor.cropFactor)}mm full-frame.</p>
+      <p>Crop 1,6 ændrer billedvinklen. ${lens.model} ved <span data-field>${focal} mm svarer i udsnit til ca. ${Math.round(focal*1.6)} mm</span> på fuldformat. Brændvidde og f-tal ændres ikke af crop.</p>
     </section>
   `;
 }
@@ -603,15 +680,24 @@ function bindAstroTool(profileId) {
     const lens = state.equipment.lenses.find((item) => item.id === tool.querySelector("[data-astro-lens]").value);
     const focal = clamp(Number(tool.querySelector("[data-astro-focal]").value), lens.focalLength.min, lens.focalLength.max);
     state.astroTool[profileId] = { lensId: lens.id, focalLength: focal };
-    openResult(profileId);
+    const times=starTimes(focal,1.6);
+    tool.querySelector("[data-cautious]").textContent=times.cautiousSeconds+"s";
+    tool.querySelector("[data-limit]").textContent=times.maxSeconds+"s";
+    tool.querySelector("[data-focal-label]").textContent=`Brændvidde · ${focal} mm`;
+    tool.querySelector("[data-field]").textContent=`${focal} mm svarer i udsnit til ca. ${Math.round(focal*1.6)} mm`;
   };
-  tool.querySelector("[data-astro-lens]")?.addEventListener("change", update);
+  tool.querySelector("[data-astro-lens]")?.addEventListener("change", () => {
+    update();
+    const rec=state.currentCards.get(profileId);
+    tool.outerHTML=renderAstroShutterTool(rec.profile,rec);
+    bindAstroTool(profileId);
+  });
   tool.querySelector("[data-astro-focal]")?.addEventListener("input", update);
 }
 
 function isAstroShutterProfile(profile) {
   const subjects = new Set(profile.subjects || []);
-  return profile.family === "astro" && ["stars", "milky-way", "meteor-shower", "star-trails"].some((id) => subjects.has(id));
+  return profile.family === "astro" && !subjects.has("star-trails") && ["stars", "milky-way", "meteor-shower"].some((id) => subjects.has(id));
 }
 
 function renderExposurePlan(plan) {
@@ -629,8 +715,8 @@ function renderExposurePlan(plan) {
         <div><span>Interval</span><strong>${plan.interval}</strong></div>
         <div><span>Samlet tid</span><strong>${plan.total}</strong></div>
       </div>
-      <p><strong>Canon-app:</strong> ${plan.control}</p>
-      <details><summary>Alternativ med Bulb</summary><p>${plan.alternative}</p></details>
+      <p><strong>Styring</strong> ${plan.control}</p>
+      <details><summary>Praktisk råd</summary><p>${plan.alternative}</p></details>
     </section>
   `;
 }
@@ -662,17 +748,17 @@ function bindShellEvents() {
 
   document.querySelector("#search-input")?.addEventListener("input", (event) => {
     state.searchText = event.currentTarget.value;
-    promoteCompletedInputTerms();
     refreshSearchComposer();
-    runSearch(currentSearchQuery());
+    runSearch();
   });
 
   document.querySelector("#search-input")?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       state.searchText = event.currentTarget.value;
-      promoteCompletedInputTerms({ includeLastTerm: true });
-      runSearch(currentSearchQuery());
+      commitQuery();
+      event.currentTarget.blur();
+      runSearch();
       refreshSearchComposer();
     }
   });
@@ -694,8 +780,16 @@ function bindShellEvents() {
   document.querySelector('[data-action="toggle-ambient"]')?.addEventListener("click", toggleAmbient);
 }
 
+function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function writePreference(key,value) {
+  try { localStorage.setItem(key,value); } catch { /* Optional, e.g. a restricted file preview. */ }
+}
+
 function getInitialTheme() {
-  const saved = localStorage.getItem("photoAssistant.theme");
+  const saved = readPreference("photoAssistant.theme");
   if (saved === "light" || saved === "dark" || saved === "red") return saved;
   const hour = new Date().getHours();
   if (hour >= 23 || hour < 6) return "red";
@@ -713,42 +807,40 @@ function setTheme(theme) {
   state.theme = theme;
   if (theme === "red") {
     state.ambientEnabled = false;
-    localStorage.setItem("photoAssistant.ambientEnabled", "false");
+    writePreference("photoAssistant.ambientEnabled", "false");
   }
-  localStorage.setItem("photoAssistant.theme", state.theme);
+  writePreference("photoAssistant.theme", state.theme);
   applyTheme();
   render();
 }
 
 function getInitialAmbientSetting() {
-  return localStorage.getItem("photoAssistant.ambientEnabled") !== "false";
+  return readPreference("photoAssistant.ambientEnabled") !== "false";
 }
 
 function toggleAmbient() {
+  if (state.theme === "red") return;
   state.ambientEnabled = !state.ambientEnabled;
-  localStorage.setItem("photoAssistant.ambientEnabled", String(state.ambientEnabled));
+  writePreference("photoAssistant.ambientEnabled", String(state.ambientEnabled));
   render();
 }
 
 function addTags(ids) {
+  commitQuery();
   state.selectedTagIds = mergeTagIds(state.taxonomy, state.selectedTagIds, ids);
-  runSearch(currentSearchQuery());
   render();
 }
 
-function promoteCompletedInputTerms({ includeLastTerm = false } = {}) {
-  const input = document.querySelector("#search-input");
-  const consumed = consumeKnownTerms(state.searchText, state.taxonomy, { includeLastTerm });
-  if (!consumed.termIds.length) return false;
-  state.selectedTagIds = mergeTagIds(state.taxonomy, state.selectedTagIds, consumed.termIds);
-  state.searchText = consumed.remainder;
-  if (input) input.value = state.searchText;
-  return true;
+function commitQuery() {
+  const explicit = classifyQuery(state.searchText,state.taxonomy).matches.filter(t=>!t.implied);
+  if (!explicit.length) return;
+  state.selectedTagIds = mergeTagIds(state.taxonomy,state.selectedTagIds,explicit.map(t=>t.id));
+  state.searchText = "";
+  document.querySelector("#search-input").value="";
 }
 
 function removeTag(id) {
   state.selectedTagIds = state.selectedTagIds.filter((tagId) => tagId !== id);
-  runSearch(currentSearchQuery());
   render();
 }
 
@@ -757,10 +849,6 @@ function clearTags() {
   state.searchText = "";
   state.activeClassification = null;
   render();
-}
-
-function currentSearchQuery() {
-  return termsToQuery(state.taxonomy, state.selectedTagIds, state.searchText);
 }
 
 function refreshSearchComposer() {
@@ -776,8 +864,13 @@ function refreshSearchComposer() {
 }
 
 function bindResultEvents() {
+  document.querySelectorAll("[data-repair]").forEach(b=>b.onclick=()=>addTags([b.dataset.repair]));
+  document.querySelectorAll("[data-relax]").forEach(b=>b.onclick=()=>{
+    commitQuery();
+    removeTag(b.dataset.relax);
+  });
   document.querySelectorAll("[data-open-result]").forEach((button) => {
-    button.addEventListener("click", () => openResult(button.dataset.openResult));
+    button.addEventListener("click", () => openResult(button.dataset.openResult,button.dataset.trouble));
   });
   document.querySelectorAll("[data-explain-setting]").forEach((button) => {
     button.addEventListener("click", () => showSettingExplanation(button));
@@ -787,6 +880,7 @@ function bindResultEvents() {
   });
   document.querySelectorAll("[data-delete-preset]").forEach((button) => {
     button.addEventListener("click", () => {
+      if (!confirm("Slet dette lokale preset?")) return;
       deletePreset(button.dataset.deletePreset);
       state.presets = loadPresets();
       renderPresets();
@@ -805,16 +899,14 @@ function bindResultEvents() {
   });
 }
 
-function runSearch(query) {
-  const search = searchProfiles(query, state.profiles, state.taxonomy, state.presets);
-  state.activeClassification = search.classification;
-  renderHome(search.results.slice(0, 10));
+function runSearch() {
+  renderHome();
 }
 
 function showSettingExplanation(button) {
   const profile = state.profiles.find((item) => item.id === button.dataset.profileId);
   if (!profile) return;
-  const recommendation = buildRecommendation(profile, state.equipment, { ...state.context, classification: state.activeClassification });
+  const recommendation = state.currentCards.get(profile.id);
   const key = button.dataset.explainSetting;
   const value = button.dataset.settingValue;
   const target = button.closest(".result-card, .detail-panel")?.querySelector(".setting-explanation");
@@ -825,7 +917,7 @@ function showSettingExplanation(button) {
 function showLensExplanation(button) {
   const profile = state.profiles.find((item) => item.id === button.dataset.explainLens);
   if (!profile) return;
-  const recommendation = buildRecommendation(profile, state.equipment, { ...state.context, classification: state.activeClassification });
+  const recommendation = state.currentCards.get(profile.id);
   const target = button.closest(".result-card")?.querySelector(".setting-explanation");
   if (!target) return;
   target.innerHTML = `
@@ -835,7 +927,7 @@ function showLensExplanation(button) {
 }
 
 function renderSettingExplanation(key, recommendation, fallbackValue = "") {
-  const value = recommendation.settings[key] || fallbackValue;
+  const value = key==="shutter" ? shutterLabel(recommendation.settings) : recommendation.settings[key] || fallbackValue;
   const explanations = {
     mode: explainMode(value, recommendation),
     focalLength: explainFocalLength(value, recommendation),
@@ -845,7 +937,7 @@ function renderSettingExplanation(key, recommendation, fallbackValue = "") {
     exposureCompensation: explainExposureCompensation(value, recommendation),
     focus: explainFocus(value, recommendation),
     drive: explainDrive(value, recommendation),
-    flash: "Flash er kun med, når ekstra lys kan hjælpe uden at ødelægge stemningen. Indendørs betyder det ofte bounce mod loft eller væg, ikke direkte flash i ansigtet."
+    flash: recommendation.actions.find(a=>a.id==="setFlash")?.steps.join(" ")
   };
   return `
     <strong>${settingLabel(key)}: ${key === "iso" && !String(value).startsWith("ISO") ? `ISO ${value}` : value}</strong>
@@ -868,14 +960,13 @@ function explainFocalLength(value, recommendation) {
   const focal = parseFocalLength(value);
   const lens = recommendation.lens;
   if (recommendation.profile.family === "astro" && focal) {
-    const maxSeconds = maxStarShutterSeconds(focal, recommendation.camera.sensor.cropFactor);
-    return `${value} er valgt for at få meget himmel med. På EOS 80D svarer ${focal}mm til cirka ${Math.round(focal * recommendation.camera.sensor.cropFactor)}mm. Jo længere du zoomer ind, jo kortere lukkertid skal du bruge før stjerner bliver til små streger. Ved ${focal}mm er øvre grænse cirka ${maxSeconds} sekunder.`;
+    return `${focal} mm på 80D giver samme billedvinkel som ca. ${Math.round(focal*1.6)} mm på fuldformat. Ved stjerner kræver længere brændvidde typisk kortere tid for at undgå spor.`;
   }
   const isPortrait = recommendation.profile.family === "portræt" || (recommendation.profile.conditions?.style || []).includes("portrait");
   if (isPortrait) {
     return lens.roles?.includes("telephoto")
       ? `${value} bruges til at holde et roligt, flatterende perspektiv uden forvrængede ansigtstræk. Den længere brændvidde giver samtidig en blødere baggrund end et bredere objektiv ville.`
-      : `${value} holder ansigtet uforvrænget uden at stå for tæt på. Her er det Sigma-objektivets store blænde, ikke brændvidden, der skaber den bløde baggrund.`;
+      : `${value} holder ansigtet uforvrænget uden at stå for tæt på. Øg afstanden til baggrunden for at gøre den blødere.`;
   }
   if (lens.roles?.includes("telephoto")) return `${value} bruges for at komme tættere på motivet uden at gå tættere fysisk. Det er især vigtigt ved dyr, sport, måne og detaljer langt væk.`;
   if (lens.roles?.includes("wide")) return `${value} giver et bredere udsnit. Det er godt når miljøet, himlen, bygningen eller landskabet skal være en del af billedet.`;
@@ -884,7 +975,8 @@ function explainFocalLength(value, recommendation) {
 
 function explainShutter(value, recommendation) {
   const text = String(value);
-  if (text.endsWith("s")) {
+  if (["Av","P"].includes(recommendation.settings.mode)) return `Kameraet vælger tiden. ${recommendation.controls[2]} Ved 1/250 viser søgeren 250. Tryk halvt ned og kontrollér før billedet.`;
+  if (text.endsWith("s") && !text.includes("/")) {
     if (recommendation.profile.family === "astro") return `${value} betyder, at kameraet samler lys i flere sekunder. Det er nødvendigt for stjerner, men hvis tiden bliver for lang, når stjernerne at flytte sig på billedet. Start her og gå kortere, hvis prikkerne bliver til streger.`;
     return `${value} er lang tid for et foto. Brug stativ eller fast støtte. Her er pointen enten mere lys eller at bevægelse bliver tegnet, fx vand, trafiklys eller natstemning.`;
   }
@@ -892,8 +984,10 @@ function explainShutter(value, recommendation) {
 }
 
 function explainAperture(value, recommendation) {
+  if (value === "Auto") return "Kameraet vælger blænden. Et blinkende lavt f-tal i Tv advarer om for lidt lys.";
   const numeric = Number(String(value).replace("f/", ""));
   if (recommendation.profile.family === "astro" && numeric <= 2.8) return `${value} åbner objektivet meget, så kameraet kan samle stjernelys hurtigere. Ulempen er, at fokus skal sidde præcist, derfor bruger guiden manuel fokus og forstørret Live View.`;
+  if (numeric > 2.8 && numeric === recommendation.lens.aperture.maxAtMaxFocal) return `${value} er den største åbning ved fuld zoom på dette objektiv. Ved kortere brændvidde kan kameraet tilbyde et lavere tal. Det giver mere lys og mindre dybdeskarphed.`;
   if (numeric <= 2.8) return `${value} lukker meget lys ind. Det hjælper i mørke og giver blødere baggrund. Bagsiden er, at kun et tyndt område bliver skarpt, så fokus skal ligge på det vigtigste sted, typisk øjet.`;
   if (numeric >= 8) return `${value} giver mere dybdeskarphed. Det er godt til landskab, arkitektur, grupper eller close-up, hvor mere af billedet skal være skarpt. Det koster lys, så kameraet må bruge længere lukkertid eller højere ISO.`;
   return `${value} er et mellemvalg. Du får mere sikkerhed i fokus end ved helt åben blænde, men stadig mere lys end ved f/8 eller f/11.`;
@@ -903,20 +997,18 @@ function explainIso(value, recommendation) {
   const numeric = Number(String(value).replace(/\D/g, ""));
   if (!numeric) return "Auto ISO lader kameraet betale for skiftende lys. Du låser det vigtige, fx lukkertid og blænde, og kameraet hæver ISO hvis billedet ellers ville blive for mørkt.";
   if (numeric <= 200) return `ISO ${numeric} giver den reneste fil. Det vælges, når der er lys nok, eller når kameraet står stabilt og lukkertiden gerne må være længere.`;
-  if (numeric >= 1600) return `ISO ${numeric} gør 80D mere følsomt i lavt lys. Der kan komme støj, men det er ofte bedre end et sløret billede. Ved astro er høj ISO normal, fordi stjernerne er svage.`;
+  if (numeric >= 1600) return `ISO ${numeric} gør billedet lysere uden at samle mere lys ved samme tid og blænde. Se efter støj i skyggerne. Ved bevægelse er lidt støj ofte lettere at leve med end slør.`;
   return `ISO ${numeric} er et roligt kompromis: lidt mere hjælp end ISO 100, men stadig uden at presse filen så hårdt som ISO 3200.`;
 }
 
 function explainExposureCompensation(value, recommendation) {
-  const text = String(value);
-  const isNegative = text.trim().startsWith("-");
-  if (isNegative) return `${value} trin gør billedet mørkere end kameraets lysmåler foreslår. Det er nødvendigt her, fordi en stor lys flade (himmel, hvid baggrund) narrer måleren til at foreslå for meget lys, hvilket ellers ville gøre det egentlige motiv for lyst eller helt udviske en silhuet.`;
-  return `${value} trin gør billedet lysere end kameraets lysmåler foreslår. Det er nødvendigt her, fordi en stor mørk eller hvid flade (skygge, sne, modlys) narrer måleren til at foreslå for lidt lys, hvilket ellers ville gøre motivet for mørkt eller gråligt.`;
+  const action = recommendation.actions.find(a=>a.id==="setCompensation");
+  return `Plus gør motivet lysere, minus gør det mørkere. ${action?.steps.join(" ") || "Brug lysmåleren som reference i M med fast ISO."}`;
 }
 
 function explainFocus(value, recommendation) {
   const text = String(value).toLowerCase();
-  if (recommendation.profile.family === "astro") return "Ved stjerner er autofokus upålidelig. Sæt objektivet til MF, brug Live View, forstør en klar stjerne og drej fokusringen langsomt, til stjernen er mindst mulig.";
+  if (isAstroShutterProfile(recommendation.profile)) return "Ved stjerner er autofokus upålidelig. Sæt objektivet til MF, brug Live View, forstør en klar stjerne og drej fokusringen langsomt, til stjernen er mindst mulig.";
   if (text.includes("ai servo")) return "AI Servo følger motivet, mens afstanden ændrer sig. Brug det til børn, dyr, sport og folk der bevæger sig mod eller væk fra dig.";
   if (text.includes("manuel") || text.includes("mf")) return "Manuel fokus bruges, når kameraets autofokus let bliver snydt, eller når du vil låse fokus helt fast før billedet.";
   return "One Shot låser fokus på et stille motiv. Brug det til portrætter, landskab, arkitektur og andre situationer hvor motivet ikke flytter afstand.";
@@ -924,6 +1016,7 @@ function explainFocus(value, recommendation) {
 
 function explainDrive(value, recommendation) {
   const text = String(value).toLowerCase();
+  if (text.includes("intervaltimer")) return "Intervallet går fra start til start. Sæt antal til 00 ved mere end 99 billeder og stop selv.";
   if (text.includes("continuous") || text.includes("serie") || text.includes("high-speed")) return "Serieoptagelse giver flere chancer i bevægelse. Tag korte serier, så du ikke fylder kortet med næsten ens billeder.";
   if (text.includes("2 sek")) return "2 sekunders selvudløser fjerner rystelsen fra din finger. Det er nyttigt på stativ, ved lange lukkertider og ved astro.";
   if (text.includes("canon camera connect")) return "Canon Camera Connect bruges som fjernudløser, så kameraet ikke bevæger sig, når du starter billedet.";
@@ -932,7 +1025,7 @@ function explainDrive(value, recommendation) {
 
 function explainLensChoice(recommendation) {
   const ranked = rankLenses(recommendation.profile, state.equipment, state.activeClassification);
-  const alternative = ranked.find((item) => item.lens.id !== recommendation.lens.id)?.lens;
+  const alternative = ranked.find((item) => item.feasible && item.coversFocal && item.lens.id !== recommendation.lens.id)?.lens;
   const roles = recommendation.lens.roles || [];
   const main = roles.includes("low-light")
     ? `${recommendation.lens.model} er valgt, fordi den samler mest lys i dit kit. Det hjælper især i mørke, indendørs, astro og scene.`
@@ -988,22 +1081,6 @@ function setSearchVisibility(visible) {
   document.querySelector(".search-hero")?.toggleAttribute("hidden", !visible);
 }
 
-function loadUnknownSearches() {
-  try {
-    return JSON.parse(localStorage.getItem("photoAssistant.unknownSearches") || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function rememberUnknownSearch(query) {
-  const cleaned = query.trim();
-  if (cleaned.length < 3) return;
-  const entry = { query: cleaned, createdAt: new Date().toISOString() };
-  state.unknownSearches = [entry, ...state.unknownSearches.filter((item) => item.query !== cleaned)].slice(0, 50);
-  localStorage.setItem("photoAssistant.unknownSearches", JSON.stringify(state.unknownSearches));
-}
-
 function renderBootError(error) {
   app.innerHTML = `
     <main class="boot-error">
@@ -1044,6 +1121,10 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;");
 }
 
+function labelsForExif(key) {
+  return {camera:"Kamera",lens:"Objektiv",dateTime:"Dato"}[key] || settingLabel(key);
+}
+
 async function handleExifImport(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -1078,12 +1159,16 @@ async function handleExifImport(event) {
     `;
     return;
   }
+  if (!Object.values(exif).some(Boolean)) {
+    output.textContent="Ingen læsbare EXIF-data i billedet.";
+    return;
+  }
   output.innerHTML = `
     <div class="advice-box">
       <strong>Fundet i billedet</strong>
       <p>${Object.entries(exif)
         .filter(([, value]) => value)
-        .map(([key, value]) => `${key}: ${value}`)
+        .map(([key, value]) => `${labelsForExif(key)} · ${escapeHtml(value)}`)
         .join(" · ") || "Ingen EXIF-data fundet."}</p>
       <button id="save-exif-preset">Gem som mit preset</button>
     </div>
@@ -1094,11 +1179,18 @@ async function handleExifImport(event) {
     savePreset({ name, settings: exif, tags: [], notes: "Importeret lokalt fra EXIF" });
     state.presets = loadPresets();
     renderPresets();
+    window.scrollTo(0,0);
   });
 }
 
 function labelProcedure(key) {
   const labels = {
+    setMinimum: "Minimumstid med Auto ISO",
+    setCompensation: "Justér lysstyrken",
+    setImage: "Lysmåling, RAW og hvidbalance",
+    setArea: "Vælg AF-område i søgeren",
+    setIS: "Stabilisér objektivet",
+    setFlash: "Brug Speedlite 430EX II",
     setManualMode: "Sæt kameraet i M",
     setAvMode: "Sæt kameraet i Av",
     setTvMode: "Sæt kameraet i Tv",
@@ -1131,6 +1223,7 @@ async function fetchJson(path) {
 
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url));
+    navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url), {updateViaCache:"none"})
+      .catch(()=>{ document.querySelector("main")?.insertAdjacentHTML("afterbegin","<p>Offlinekopien kunne ikke gemmes. Prøv at genindlæse med net.</p>"); });
   }
 }

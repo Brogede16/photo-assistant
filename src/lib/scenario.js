@@ -1,5 +1,7 @@
+import { shutterSeconds } from "./eos80d.js";
+
 const MOTION_RULES = {
-  still: { rank: 0, mode: "Av", shutter: "Auto (mindst 1/125)", focus: "One Shot", drive: "Single" },
+  still: { rank: 0, mode: "Av", shutter: "1/125", focus: "One Shot", drive: "Single" },
   gentle: { rank: 1, mode: "Tv", shutter: "1/320", focus: "AI Servo", drive: "Continuous low" },
   active: { rank: 2, mode: "Tv", shutter: "1/500", focus: "AI Servo", drive: "Continuous low" },
   fast: { rank: 3, mode: "Tv", shutter: "1/1000", focus: "AI Servo", drive: "High-speed continuous" },
@@ -15,50 +17,49 @@ export function triangulateScenario(baseSettings, classification, profile) {
     .filter((item) => item.rule)
     .sort((a, b) => b.rule.rank - a.rule.rank);
 
-  if (motionSignals.length && canAdaptMode(profile)) {
+  if (motionSignals.length && canAdaptMode(profile) && !(motionSignals[0].rule.rank === 0 && settings.mode === "Av")) {
     const { match, rule } = motionSignals[0];
     settings.mode = rule.mode;
-    settings.shutter = rule.shutter;
+    const existing = shutterSeconds(settings.shutter);
+    const incoming = shutterSeconds(rule.shutter);
+    if (rule.rank===0 || !(existing>0) || incoming<existing) settings.shutter = rule.shutter;
     if (rule.mode === "Tv") settings.aperture = "Auto";
+    else if (settings.aperture === "Auto") settings.aperture = "f/5.6";
     settings.iso = "Auto";
     settings.focus = rule.focus;
-    settings.drive = rule.drive;
-    decisions.push(`${match.label} vælger ${rule.mode}: ${rule.shutter} prioriteres, mens kameraet hjælper med resten.`);
+    if (rule.rank===0 || settings.drive!=="High-speed continuous") settings.drive = rule.drive;
+    decisions.push(`${match.label} vælger ${rule.mode}. ${settings.shutter} er målet.`);
   }
 
   const distance = strongestMatch(explicitMatches, "distance");
-  if (distance?.id === "far") decisions.push("Lang afstand prioriterer teleobjektiv og stabil støtte.");
+  if (distance?.id === "far" && profile.gearStrategy.preferredLensRoles.includes("telephoto")) decisions.push("Lang afstand prioriterer teleobjektiv og stabil støtte.");
   if (distance?.id === "near") decisions.push("Tæt afstand prioriterer et bredere objektiv og mere kontakt med motivet.");
-  if (distance?.id === "close-up") {
+  if (distance?.id === "close-up" && settings.mode === "Av") {
     settings.aperture = "f/5.6";
     decisions.push("Close-up prioriterer kort fokusafstand og f/5.6 for lidt mere dybdeskarphed.");
   }
-  if (distance?.id === "macro") {
+  if (distance?.id === "macro" && profile.family !== "astro" && !profile.flashMode && !profile.exposurePlan && ["Av","M"].includes(settings.mode)) {
     settings.aperture = "f/8";
-    settings.focus = "Manuel fokus eller One Shot";
+    settings.focus = "Manuel fokus · forstør motivet";
     decisions.push("Makro giver meget lille dybdeskarphed. Dit nuværende kit kan lave close-ups, men ikke ægte 1:1-makro uden et makroobjektiv eller mellemring.");
   }
 
   const lowLight = explicitMatches.find((match) => ["low-light", "indoor", "night", "nightclub", "evening"].includes(match.id));
-  if (lowLight && profile.family !== "astro" && !profile.exposurePlan && profile.isoPolicy !== "fixed") {
-    settings.iso = "Auto";
-    decisions.push(`${lowLight.label} betyder, at ISO får lov at kompensere efter lukkertiden er sikret.`);
+  if (lowLight && settings.iso === "Auto" && !profile.flashMode) {
+    decisions.push(`${lowLight.label} kan kræve høj ISO. Kontrollér både tid og ISO ved et halvt tryk.`);
   }
 
   const brightLight = explicitMatches.find((match) => ["bright-sun", "midday"].includes(match.id));
-  if (brightLight && profile.family !== "astro" && !profile.exposurePlan && profile.isoPolicy !== "fixed") {
+  if (brightLight && settings.mode === "Av" && profile.isoPolicy !== "fixed" && !motionSignals.length) {
     settings.iso = "100";
     decisions.push(`${brightLight.label} starter ved ISO 100 for at beskytte de lyse områder.`);
   }
-
-  const place = strongestMatch(explicitMatches, "place");
-  if (place) decisions.push(`${place.label} bruges som miljøkontekst og ændrer kun de indstillinger, stedet faktisk påvirker.`);
 
   return { settings, decisions };
 }
 
 function canAdaptMode(profile) {
-  const protectedTechnique = profile.conditions?.technique?.some((id) => ["panning"].includes(id));
+  const protectedTechnique = profile.conditions?.technique?.some((id) => ["panning","long-exposure","zoom-burst","light-painting","freeze-motion"].includes(id));
   return profile.family !== "astro" && profile.family !== "event" && profile.family !== "close-up" && !profile.exposurePlan && !protectedTechnique && profile.id !== "fireworks-tripod" && profile.modePolicy !== "fixed";
 }
 

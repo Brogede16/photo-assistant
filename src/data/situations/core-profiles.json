@@ -24,7 +24,7 @@
         "Fokusér manuelt med Live View på en klar stjerne.",
         "Start med 8 sek., f/2.2 og ISO 3200."
       ],
-      "why": "80D er APS-C, så 18mm giver cirka 29mm full-frame equivalent. 8 sekunder er et sikkert startpunkt mod stjernespor, mens f/2.2 giver pænere stjerner i hjørnerne end helt åben f/1.8."
+      "why": "18 mm giver omtrent samme billedvinkel som 29 mm på fuldformat. Prøv 8 sekunder, og se efter streger ved 100 %. f/2.2 kan give pænere hjørner."
     },
     {
       "id": "aurora-weak",
@@ -44,11 +44,7 @@
         "drive": "Canon Camera Connect eller 2 sek. selvudløser"
       },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "useCanonCameraConnect"],
-      "quickGuide": [
-        "Ret kameraet mod nord/nordøst efter komposition.",
-        "Brug 18mm og f/1.8 for mest muligt lys.",
-        "Hvis nordlyset bevæger sig hurtigt, gå kortere i lukkertid og hæv ISO."
-      ],
+      "quickGuide": ["Se efter lyset over hele himlen. Fokusér manuelt på en klar stjerne, og brug stativ.", "Brug 18mm og f/1.8 for mest muligt lys.", "Hvis nordlyset bevæger sig hurtigt, gå kortere i lukkertid og hæv ISO."],
       "why": "Nordlys kræver kortere eksponering end almindelige stjerner, hvis strukturen bevæger sig. Svagt nordlys kræver dog stadig flere sekunder."
     },
     {
@@ -84,15 +80,7 @@
       "subjects": ["bird"],
       "conditions": { "movement": ["flight", "running"], "light": ["daylight", "overcast"], "distance": ["medium", "far"] },
       "gearStrategy": { "preferredLensRoles": ["birds", "telephoto"] },
-      "baseSettings": {
-        "mode": "Tv",
-        "focalLength": "250-300mm",
-        "shutter": { "start": "1/1600", "range": ["1/1000", "1/2500"] },
-        "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" },
-        "iso": "Auto",
-        "focus": "AI Servo",
-        "drive": "High-speed continuous"
-      },
+      "baseSettings": {"mode": "Tv", "focalLength": "250-300mm eller 200mm", "shutter": {"start": "1/1600", "range": ["1/1000", "1/2500"]}, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo", "drive": "High-speed continuous"},
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
       "quickGuide": [
         "Brug Canon 70-300mm.",
@@ -113,13 +101,14 @@
       "baseSettings": { "mode": "Av", "focalLength": "200-300mm", "shutter": { "start": "Auto", "range": ["1/500", "1/1600"] }, "aperture": { "start": "f/5.6", "range": ["f/5.6", "f/8"] }, "iso": "Auto", "exposureCompensation": "+1 (efter behov)", "focus": "AI Servo på fuglens hoved", "drive": "Continuous low" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setAiServo", "setLensStabilizationOn", "setSpotMetering"],
       "quickGuide": ["Brug 70-300mm og find en vinkel, hvor lyset rammer fuglen bagfra eller skråt bagfra gennem løvet.", "Spotmål på fuglen, ikke det lyse løv bag den, ellers bliver fuglen en silhuet.", "Brug positiv eksponeringskompensation, hvis fuglen stadig bliver for mørk."],
-      "why": "Modlys i skoven giver flot kantlys i fjerdragten, men kameraets lysmåling bliver let narret af det lyse løv bag fuglen. Spotmåling direkte på fuglen holder detaljerne, i stedet for at gøre den til et sort omrids."
+      "why": "Modlys i skoven giver flot kantlys i fjerdragten, men kameraets lysmåling bliver let narret af det lyse løv bag fuglen. Spotmål centralt på fuglen. Tjek fjerdragten før du eventuelt justerer mod plus."
     },
     {
       "id": "people-indoor-low-light",
       "title": "Mennesker indendørs i lavt lys",
       "family": "mennesker",
       "priority": 78,
+      "modePolicy": "fixed",
       "subjects": ["person"],
       "conditions": { "movement": ["still", "walking"], "light": ["indoor", "low-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"], "optional": ["flash"] },
@@ -176,7 +165,7 @@
           "Hvis billedet er for mørkt, hæv ISO før du gør lukkertiden længere."
         ]
       },
-      "why": "Jordens rotation ændrer sig ikke, fordi motivet er Mælkevejen. Brug samme sikre lukkertid som stjernehimlen ved 18mm, og hent ekstra lys med ISO i stedet."
+      "why": "Jordens rotation ændrer sig ikke, fordi motivet er Mælkevejen. Start ved 8 sekunder og 18 mm. Højere ISO gør billedet lysere uden at samle mere lys."
     },
     {
       "id": "aurora-fast",
@@ -184,7 +173,7 @@
       "family": "astro",
       "priority": 96,
       "subjects": ["aurora"],
-      "conditions": { "movement": ["running"], "light": ["night", "low-light", "dark-sky"], "distance": ["far"] },
+      "conditions": { "movement": ["running", "active-motion"], "light": ["night", "low-light", "dark-sky"], "distance": ["far"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
       "baseSettings": {
         "mode": "M",
@@ -208,8 +197,8 @@
       "title": "Måne med landskab",
       "family": "astro",
       "priority": 88,
-      "subjects": ["moon", "sunset"],
-      "conditions": { "movement": ["still"], "light": ["twilight", "low-light", "dark-sky"], "distance": ["far"] },
+      "subjects": ["moon", "sunset", "landscape"],
+      "conditions": {"movement": ["still"], "light": ["low-light", "dark-sky"], "distance": ["far"], "time": ["twilight"]},
       "gearStrategy": { "preferredLensRoles": ["telephoto", "wide"], "support": ["tripod-optional"] },
       "baseSettings": {
         "mode": "M",
@@ -222,7 +211,7 @@
       },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot", "setLensStabilizationOn"],
       "quickGuide": [
-        "Fotografér i skumring, ikke midt om natten, hvis landskabet også skal ses.",
+        "Prøv i skumring. Mål højlys på månen, og tag evt. et ekstra billede af landskabet, hvis kontrasten er for stor.",
         "Brug 70-300mm hvis månen skal se stor ud.",
         "Brug 18-35mm hvis landskabet er vigtigere end månen."
       ],
@@ -236,15 +225,7 @@
       "subjects": ["monkey"],
       "conditions": { "place": ["zoo"], "movement": ["walking", "running"], "light": ["overcast", "shade"], "distance": ["medium", "far"] },
       "gearStrategy": { "preferredLensRoles": ["zoo", "animals", "telephoto"] },
-      "baseSettings": {
-        "mode": "Tv",
-        "focalLength": "150-300mm",
-        "shutter": { "start": "1/800", "range": ["1/500", "1/1250"] },
-        "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" },
-        "iso": "Auto",
-        "focus": "AI Servo ved bevægelse, One Shot hvis de sidder stille",
-        "drive": "High-speed continuous ved aktivitet"
-      },
+      "baseSettings": {"mode": "Tv", "focalLength": "150-300mm", "shutter": {"start": "1/800", "range": ["1/500", "1/1250"]}, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo ved bevægelse, One Shot hvis de sidder stille", "drive": "High-speed continuous ved aktivitet"},
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
       "quickGuide": [
         "Brug Canon 70-300mm.",
@@ -359,8 +340,8 @@
       "title": "Solnedgang og landskab",
       "family": "landskab",
       "priority": 74,
-      "subjects": ["sunset"],
-      "conditions": { "movement": ["still"], "light": ["backlight", "daylight"], "distance": ["far"] },
+      "subjects": ["sunset", "landscape"],
+      "conditions": {"movement": ["still"], "light": ["backlight", "daylight", "low-light"], "distance": ["far"], "time": ["twilight", "evening", "morning"]},
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"] },
       "baseSettings": {
         "mode": "Av",
@@ -385,7 +366,7 @@
       "family": "nat",
       "priority": 72,
       "subjects": ["fireworks"],
-      "conditions": { "movement": ["running"], "light": ["night", "low-light", "dark-sky"], "distance": ["far"] },
+      "conditions": { "movement": ["running", "active-motion"], "light": ["night", "low-light", "dark-sky"], "distance": ["far"] },
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"], "support": ["tripod", "remote-release"] },
       "baseSettings": {
         "mode": "M",
@@ -410,6 +391,7 @@
       "family": "event",
       "priority": 72,
       "requiredTags": ["concert"],
+      "modePolicy": "fixed",
       "subjects": ["concert", "person"],
       "conditions": { "movement": ["walking", "running"], "light": ["stage-light", "low-light"], "distance": ["medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
@@ -436,8 +418,9 @@
       "family": "event",
       "priority": 76,
       "requiredTags": ["concert", "telephoto"],
+      "modePolicy": "fixed",
       "subjects": ["concert", "person"],
-      "conditions": { "movement": ["walking", "running"], "light": ["stage-light", "low-light"], "distance": ["far"], "equipment": ["telephoto"] },
+      "conditions": { "movement": ["walking", "running"], "light": ["stage-light", "low-light", "indoor"], "place": ["inside"], "distance": ["far"], "equipment": ["telephoto"] },
       "gearStrategy": { "preferredLensRoles": ["telephoto", "people", "portraits"] },
       "baseSettings": {
         "mode": "M",
@@ -449,11 +432,7 @@
         "drive": "Continuous low"
       },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo", "setLensStabilizationOn"],
-      "quickGuide": [
-        "Brug 70-300mm, hvis du ikke kan komme tættere på scenen.",
-        "Start ved 1/250 og helt åben teleblænde.",
-        "Forvent høj ISO; gå mod 1/125 ved rolige øjeblikke, hvis lyset er svagt."
-      ],
+      "quickGuide": ["Brug 70-300mm, hvis du ikke kan komme tættere på scenen.", "Brug f/5.6 ved 200–300 mm. Støt albuerne, og prøv 1/500, hvis musikeren bevæger sig hurtigt.", "Vent på belyste øjeblikke. Prøv 1/125 ved en rolig musiker med støtte, hvis du rammer ISO-loftet og ansigtet stadig er mørkt."],
       "why": "Tele giver udsnittet fra publikum, men f/5.6 koster meget lys. Den fungerer bedst i tydeligt spotlys; ellers er Sigma tættere på scenen et bedre valg."
     },
     {
@@ -461,18 +440,10 @@
       "title": "Sport udendørs",
       "family": "sport",
       "priority": 68,
-      "subjects": ["sport"],
-      "conditions": { "movement": ["running"], "light": ["daylight", "overcast"], "distance": ["medium", "far"] },
+      "subjects": ["sport", "child"],
+      "conditions": { "place": ["outdoor"], "movement": ["active-motion", "running"], "light": ["daylight", "overcast"], "distance": ["medium", "far"] },
       "gearStrategy": { "preferredLensRoles": ["sports", "telephoto"] },
-      "baseSettings": {
-        "mode": "Tv",
-        "focalLength": "150-300mm",
-        "shutter": { "start": "1/1000", "range": ["1/800", "1/2000"] },
-        "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" },
-        "iso": "Auto",
-        "focus": "AI Servo",
-        "drive": "High-speed continuous"
-      },
+      "baseSettings": {"mode": "Tv", "focalLength": "150-300mm", "shutter": {"start": "1/1000", "range": ["1/800", "1/2000"]}, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo", "drive": "High-speed continuous"},
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
       "quickGuide": [
         "Brug 70-300mm og følg motivet gennem søgeren.",
@@ -578,7 +549,7 @@
       "family": "close-up",
       "priority": 82,
       "subjects": ["flower"],
-      "conditions": { "distance": ["macro", "close-up"], "place": ["garden", "outdoor"], "weather": ["overcast", "windy"], "light": ["daylight", "overcast"], "movement": ["still", "active-motion"] },
+      "conditions": {"distance": ["macro", "close-up"], "place": ["garden", "outdoor"], "weather": ["windy"], "light": ["daylight", "overcast"], "movement": ["still", "active-motion"]},
       "gearStrategy": { "preferredLensRoles": ["close-up"] },
       "baseSettings": { "mode": "Av", "focalLength": "55mm", "shutter": { "start": "Auto", "range": ["1/125", "1/500"] }, "aperture": { "start": "f/5.6", "range": ["f/4", "f/8"] }, "iso": "Auto", "focus": "One Shot på vigtigste detalje", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
@@ -630,12 +601,12 @@
       "family": "portræt",
       "priority": 84,
       "modePolicy": "fixed",
-      "subjects": ["group", "person"],
-      "conditions": { "style": ["portrait", "group-portrait"], "distance": ["medium"], "place": ["home", "party"], "light": ["indoor", "window-light"], "movement": ["still"] },
+      "subjects": ["group", "person", "family"],
+      "conditions": {"style": ["portrait", "group-portrait"], "distance": ["medium"], "place": ["home", "party", "inside"], "light": ["indoor", "window-light", "low-light"], "movement": ["still"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["people", "wide", "indoor"], "optional": ["flash"] },
-      "baseSettings": { "mode": "M", "focalLength": "24-35mm", "shutter": { "start": "1/125", "range": ["1/80", "1/160"] }, "aperture": { "start": "f/4", "range": ["f/2.8", "f/5.6"] }, "iso": "Auto", "focus": "One Shot på forreste tredjedel", "drive": "Single" },
+      "baseSettings": {"mode": "M", "focalLength": "24-35mm", "shutter": {"start": "1/125", "range": ["1/80", "1/160"]}, "aperture": {"start": "f/4", "range": ["f/2.8", "f/5.6"]}, "iso": "Auto", "focus": "One Shot på et centralt ansigt i gruppen", "drive": "Single"},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Stil ansigterne i omtrent samme fokusplan.", "Start ved 1/125 og f/4 i vindueslys eller godt rumlys.", "Hvis ISO bliver meget høj, så flyt gruppen tættere på vinduet eller brug den separate bounce-blitz-guide."],
+      "quickGuide": ["Stil ansigterne i omtrent samme fokusplan.", "Start ved 1/125 og f/4 i vindueslys eller godt rumlys.", "Flyt gruppen tæt på vinduet eller tilføj lys. Ved flere rækker, prøv f/5.6 og stil rækkerne tæt. Du kan vælge Blitz for at se en særskilt guide."],
       "why": "En gruppe kræver mere dybdeskarphed end ét ansigt, men f/5.6 og 1/250 bliver for mørkt indendørs uden blitz. f/4 og 1/125 er et mere realistisk kompromis."
     },
     {
@@ -645,12 +616,14 @@
       "priority": 118,
       "modePolicy": "fixed",
       "requiredTags": ["flash"],
-      "subjects": ["group", "person"],
-      "conditions": { "style": ["portrait", "group-portrait"], "distance": ["medium"], "place": ["home", "party"], "light": ["indoor", "low-light"], "movement": ["still"], "equipment": ["flash"] },
+      "flashMode": "bounce",
+      "isoPolicy": "fixed",
+      "subjects": ["group", "person", "family"],
+      "conditions": {"style": ["portrait", "group-portrait"], "distance": ["medium"], "place": ["home", "party", "inside"], "light": ["indoor", "low-light"], "movement": ["still"], "equipment": ["flash"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["people", "wide", "indoor"], "support": ["flash"] },
-      "baseSettings": { "mode": "M", "focalLength": "24-35mm", "shutter": { "start": "1/100", "range": ["1/60", "1/125"] }, "aperture": { "start": "f/4", "range": ["f/4", "f/5.6"] }, "iso": { "start": "800", "range": ["800", "1600"] }, "focus": "One Shot på forreste tredjedel", "drive": "Single" },
+      "baseSettings": {"mode": "M", "focalLength": "24-35mm", "shutter": {"start": "1/100", "range": ["1/60", "1/125"]}, "aperture": {"start": "f/4", "range": ["f/4", "f/5.6"]}, "iso": {"start": "800", "range": ["800", "1600"]}, "focus": "One Shot på et centralt ansigt i gruppen", "drive": "Single"},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Peg Speedlite mod et neutralt loft eller en lys væg, ikke direkte i ansigterne.", "Start ved 1/100, f/4 og ISO 800.", "Gå mod 1/60, hvis rummet skal med i billedet; gå mod f/5.6, hvis gruppen står i flere rækker."],
+      "quickGuide": ["Peg Speedlite mod en nærliggende hvid væg eller et lavt hvidt loft. Tjek skyggerne ved øjnene.", "Start ved 1/100, f/4 og ISO 800.", "Vælg f/5.6 til flere rækker og behold 1/100. Tjek at blitzen kan følge med. Ved dobbelte konturer prøv 1/160–1/250."],
       "why": "80D kan synke flash op til 1/250, men det er ikke det samme som den bedste indstilling. 1/60-1/125 lader rummets lys være med, mens bounce-blitzen giver ansigterne renere lys."
     },
     {
@@ -659,7 +632,7 @@
       "family": "portræt",
       "priority": 82,
       "subjects": ["person"],
-      "conditions": { "style": ["portrait", "single-portrait", "candid"], "action": ["laughing", "walking"], "distance": ["near", "medium"], "place": ["street", "party", "outdoor"], "light": ["daylight", "indoor", "low-light"], "movement": ["walking", "active-motion"] },
+      "conditions": {"style": ["portrait", "single-portrait", "candid"], "action": ["laughing"], "distance": ["near", "medium"], "place": ["street", "party", "outdoor"], "light": ["daylight", "indoor", "low-light"], "movement": ["walking", "active-motion"]},
       "gearStrategy": { "preferredLensRoles": ["people", "portraits", "low-light"] },
       "baseSettings": { "mode": "Tv", "focalLength": "35mm", "shutter": { "start": "1/500", "range": ["1/320", "1/800"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo", "drive": "Continuous low" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo"],
@@ -711,6 +684,7 @@
       "family": "event",
       "priority": 87,
       "requiredTags": ["concert"],
+      "modePolicy": "fixed",
       "subjects": ["concert"],
       "conditions": { "place": ["inside", "nightclub"], "light": ["stage-light", "low-light", "indoor"], "distance": ["near", "medium"], "movement": ["active-motion", "running"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
@@ -742,10 +716,10 @@
       "subjects": ["concert"],
       "conditions": { "place": ["outdoor"], "weather": ["rain"], "time": ["evening", "night-time"], "light": ["stage-light", "low-light", "overcast"], "distance": ["medium", "far"], "movement": ["active-motion", "running"] },
       "gearStrategy": { "preferredLensRoles": ["telephoto", "low-light"] },
-      "baseSettings": { "mode": "M", "focalLength": "70-300mm", "shutter": { "start": "1/640", "range": ["1/400", "1/1000"] }, "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" }, "iso": "Auto", "focus": "AI Servo", "drive": "Continuous low" },
+      "baseSettings": { "mode": "M", "focalLength": "70-300mm", "shutter": { "start": "1/250", "range": ["1/125", "1/1000"] }, "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" }, "iso": "Auto", "focus": "AI Servo", "drive": "Continuous low" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo", "setLensStabilizationOn"],
-      "quickGuide": ["Brug regnslag; kamera og objektiv er ikke et regnsikkert pro-kit.", "Placér scenelys bag dråberne, hvis muligt.", "Tør frontglasset og kontrollér kontrast mellem serier."],
-      "why": "Regn reducerer lyset, men dråber og optræden kræver stadig kort lukkertid."
+      "quickGuide": ["Brug regnslag; kamera og objektiv er ikke et regnsikkert pro-kit.", "Vent på belyste ansigter. 1/250 er et startpunkt. Hvis ISO rammer loftet, kan du gå tættere på, bruge en lysere optik eller prøve 1/125 ved et roligt øjeblik.", "Tør frontglasset og kontrollér kontrast mellem serier."],
+      "why": "Kort tid dæmper bevægelsesslør. Lys på ansigtet er afgørende ved f/5.6."
     },
     {
       "id": "star-trails-sequence",
@@ -756,9 +730,9 @@
       "conditions": { "movement": ["still"], "light": ["night", "low-light", "dark-sky"], "time": ["night-time"], "distance": ["far"], "technique": ["long-exposure", "interval-sequence"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
       "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "20s", "range": ["15s", "25s"] }, "aperture": { "start": "f/4", "range": ["f/2.8", "f/4"] }, "iso": { "start": "400", "range": ["400", "800"] }, "focus": "Manuel fokus på en klar stjerne", "drive": "EOS 80D intervaltimer" },
-      "exposurePlan": { "timing": "Når himlen er helt mørk, ofte 60-90 min. efter solnedgang", "perFrame": "20 sek.", "frames": "180 billeder", "interval": "0-1 sek. mellem billeder", "total": "Ca. 60-63 min.", "control": "Brug EOS 80D's indbyggede intervaltimer til interval og antal billeder. Brug Canon Camera Connect kun til kontrolbilleder/fjernudløser, ikke til automatisk intervalserie.", "alternative": "Slå Long exposure noise reduction fra til serier. Ellers tager kameraet et mørkt referencebillede efter hvert foto, fordobler tiden og skaber huller i sporene." },
+      "exposurePlan": {"timing": "Begynd i mørke. Kontrollér himlens lys lokalt.", "perFrame": "20 sek.", "frames": "180 billeder", "interval": "22 sek. fra start til start", "total": "Ca. 66 min.", "control": "Sæt antal til 00. Stop selv efter ca. 180 billeder. Test tre skud først. Forlæng intervallet, hvis kortet ikke følger med.", "alternative": "Slå Long exposure noise reduction fra til serier. Ellers tager kameraet et mørkt referencebillede efter hvert foto, fordobler tiden og skaber huller i sporene.", "intervalSeconds": 22, "targetFrames": 180},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "use80dIntervalTimer"],
-      "quickGuide": ["Brug 18mm, stativ og et fuldt batteri.", "Tag først ét testbillede ved 20 sek., f/4 og ISO 400.", "Sæt EOS 80D intervaltimer til 180 billeder med 0-1 sek. pause. Slå Long exposure noise reduction fra før serien."],
+      "quickGuide": ["Brug 18mm, stativ og et fuldt batteri.", "Tag først ét testbillede ved 20 sek., f/4 og ISO 400.", "Afslut Live View efter fokusering. Slå støjreduktion ved lang eksponering fra. Vælg interval 22 sek. og antal 00."],
       "why": "Stjernespor bygges sikrest af mange eksponeringer. f/4 og ISO 400 beskytter højlysene i stakken, og næsten ingen pause mellem billederne giver mere sammenhængende spor."
     },
     {
@@ -769,10 +743,10 @@
       "subjects": ["meteor-shower", "stars"],
       "conditions": { "movement": ["still"], "light": ["night", "low-light", "dark-sky"], "time": ["night-time"], "distance": ["far"], "technique": ["interval-sequence"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
-      "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "10s", "range": ["8s", "13s"] }, "aperture": { "start": "f/1.8", "range": ["f/1.8", "f/2.2"] }, "iso": { "start": "3200", "range": ["1600", "3200"] }, "focus": "Manuel fokus på en klar stjerne", "drive": "Gentagen fjernudløsning" },
-      "exposurePlan": { "timing": "Fra fuldt mørke og mindst 60 min. omkring meteorregnens forventede maksimum", "perFrame": "10 sek.", "frames": "300-600 billeder", "interval": "0-1 sek. mellem billeder", "total": "Ca. 50-110 min.", "control": "Brug EOS 80D's indbyggede intervaltimer til serien. Canon Camera Connect er fin som fjernudløser til testbilleder, men ikke som automatisk intervaltimer.", "alternative": "Slå Long exposure noise reduction fra til serier. Få lange Bulb-eksponeringer frarådes, fordi meteorerne lettere forsvinder i en lys himmel." },
+      "baseSettings": {"mode": "M", "focalLength": "18mm", "shutter": {"start": "10s", "range": ["8s", "13s"]}, "aperture": {"start": "f/1.8", "range": ["f/1.8", "f/2.2"]}, "iso": {"start": "3200", "range": ["1600", "3200"]}, "focus": "Manuel fokus på en klar stjerne", "drive": "EOS 80D intervaltimer"},
+      "exposurePlan": {"timing": "Vælg en mørk time omkring det forventede maksimum.", "perFrame": "10 sek.", "frames": "300 billeder", "interval": "12 sek. fra start til start", "total": "Ca. 60 min.", "control": "Sæt antal til 00. Stop selv efter ca. 300 billeder. Test tre skud først. Forlæng intervallet, hvis kortet ikke følger med.", "alternative": "Slå Long exposure noise reduction fra til serier. Få lange Bulb-eksponeringer frarådes, fordi meteorerne lettere forsvinder i en lys himmel.", "intervalSeconds": 12, "targetFrames": 300},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "use80dIntervalTimer"],
-      "quickGuide": ["Ret kameraet et stykke fra radianten, så sporene bliver længere.", "Brug 18mm og kontrollér fokus før serien.", "Brug EOS 80D intervaltimer og slå Long exposure noise reduction fra, før kameraet arbejder uafbrudt i mindst en time."],
+      "quickGuide": ["Ret kameraet et stykke fra radianten, så sporene bliver længere.", "Brug 18mm og kontrollér fokus før serien.", "Afslut Live View efter fokusering. Slå støjreduktion ved lang eksponering fra. Vælg interval 12 sek. og antal 00."],
       "why": "Meteorregn handler om sandsynlighed. Mange korte eksponeringer giver langt større chance for at fange flere meteorer."
     },
     {
@@ -795,7 +769,7 @@
       "family": "aften",
       "priority": 84,
       "subjects": ["light-trails"],
-      "conditions": { "movement": ["running"], "light": ["twilight", "night", "low-light"], "time": ["evening", "twilight", "night-time"], "place": ["street", "city", "outdoor"], "distance": ["medium", "far"], "technique": ["long-exposure"] },
+      "conditions": {"movement": ["running"], "light": ["night", "low-light"], "time": ["evening", "twilight", "night-time"], "place": ["street", "city", "outdoor"], "distance": ["medium", "far"], "technique": ["long-exposure"]},
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"], "support": ["tripod", "remote-release"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "10s", "range": ["5s", "20s"] }, "aperture": { "start": "f/8", "range": ["f/8", "f/11"] }, "iso": { "start": "100", "range": ["100", "400"] }, "focus": "One Shot på vej eller bygning, derefter MF", "drive": "Canon Camera Connect" },
       "exposurePlan": { "timing": "Start 20-40 min. efter solnedgang, mens himlen stadig har lidt farve", "perFrame": "10 sek.", "frames": "10-20 billeder", "interval": "Tag næste billede når trafikken passer", "total": "Ca. 5-15 min.", "control": "Brug Canon Camera Connect som vibrationsfri udløser", "alternative": "Bulb på 30-60 sek. kan samle flere spor, men pas på gadelygter og skilte" },
@@ -824,7 +798,7 @@
       "subjects": ["person"],
       "conditions": { "style": ["portrait", "single-portrait", "classic-portrait"], "movement": ["still"], "light": ["daylight", "overcast"], "place": ["outdoor"], "distance": ["near"] },
       "gearStrategy": { "preferredLensRoles": ["portraits", "people", "telephoto"] },
-      "baseSettings": { "mode": "Av", "focalLength": "70-120mm eller 35mm", "shutter": { "start": "Auto", "range": ["1/200", "1/1000"] }, "aperture": { "start": "f/4", "range": ["f/4", "f/4.5"] }, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single" },
+      "baseSettings": {"mode": "Av", "focalLength": "70-120mm eller 35mm", "shutter": {"start": "Auto", "range": ["1/200", "1/1000"]}, "aperture": {"start": "f/5.6", "range": ["f/5.6", "f/8"]}, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single"},
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
       "quickGuide": ["Placér personen i åben skygge eller blødt overskyet lys.", "Brug 70-300mm omkring 70-120mm eller Sigma ved 35mm.", "Fokusér på det nærmeste øje og kontrollér baggrunden."],
       "why": "Av gør blænde og baggrund let at styre, mens kameraet tilpasser lukkertiden til dagslyset."
@@ -865,7 +839,7 @@
       "subjects": ["person"],
       "conditions": { "style": ["portrait", "single-portrait", "clean-background"], "movement": ["still"], "light": ["daylight", "window-light", "overcast"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["portraits", "people", "telephoto"] },
-      "baseSettings": { "mode": "Av", "focalLength": "70-150mm", "shutter": "Auto", "aperture": { "start": "f/4.5", "range": ["f/4", "f/5"] }, "iso": "Auto", "focus": "One Shot på øjet", "drive": "Single" },
+      "baseSettings": {"mode": "Av", "focalLength": "70-150mm", "shutter": "Auto", "aperture": {"start": "f/5.6", "range": ["f/5.6", "f/8"]}, "iso": "Auto", "focus": "One Shot på øjet", "drive": "Single"},
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot", "setLensStabilizationOn"],
       "quickGuide": ["Find en enkel flade eller skab stor afstand til baggrunden.", "Brug 70-150mm for at gøre baggrunden roligere.", "Hold øje med kanter, skilte og linjer bag hovedet."],
       "why": "En rolig baggrund skabes først med placering og afstand, derefter med længere brændvidde og åben blænde."
@@ -979,8 +953,8 @@
       "title": "Bilernes lysspor om natten",
       "family": "biler",
       "priority": 92,
-      "subjects": ["car"],
-      "conditions": { "movement": ["running"], "technique": ["long-exposure", "light-trails"], "light": ["night", "low-light"], "time": ["night-time", "evening"], "place": ["street", "city", "outdoor"], "distance": ["medium", "far"] },
+      "subjects": ["car", "light-trails"],
+      "conditions": {"movement": ["running"], "technique": ["long-exposure"], "light": ["night", "low-light"], "time": ["night-time", "evening"], "place": ["street", "city", "outdoor"], "distance": ["medium", "far"]},
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"], "support": ["tripod", "remote-release"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "8s", "range": ["4s", "20s"] }, "aperture": { "start": "f/8", "range": ["f/8", "f/11"] }, "iso": { "start": "100", "range": ["100", "400"] }, "focus": "One Shot på vejen, derefter MF", "drive": "Canon Camera Connect" },
       "exposurePlan": { "timing": "Start 20-40 min. efter solnedgang eller senere for sort himmel", "perFrame": "8 sek.", "frames": "10-30 billeder", "interval": "Vent på passende trafik", "total": "Ca. 10-20 min.", "control": "Brug Canon Camera Connect som vibrationsfri fjernudløser", "alternative": "Bulb 30-60 sek. samler flere biler, men gadelygter kan brænde ud" },
@@ -997,10 +971,10 @@
       "subjects": ["person"],
       "conditions": { "style": ["portrait", "single-portrait"], "action": ["posing"], "movement": ["still"], "place": ["beach", "outdoor"], "light": ["daylight", "backlight"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["portraits", "people", "telephoto"] },
-      "baseSettings": { "mode": "Av", "focalLength": "70-120mm", "shutter": { "start": "1/250", "range": ["1/250", "Auto"] }, "aperture": { "start": "f/4.5", "range": ["f/4.5", "f/5"] }, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single" },
+      "baseSettings": {"mode": "Av", "focalLength": "70-120mm", "shutter": {"start": "1/250", "range": ["1/250", "Auto"]}, "aperture": {"start": "f/5.6", "range": ["f/5.6", "f/8"]}, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single"},
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot", "setLensStabilizationOn"],
       "quickGuide": ["Placér personen med solen skråt bagfra eller i åben skygge.", "Brug 70-120mm og hold horisonten væk fra hovedet.", "Kontrollér at ansigtet er lyst uden at sand og vand brænder ud."],
-      "why": "Av ved f/4 giver kontrol over baggrunden inden for det, 70-300mm faktisk kan åbne ved denne brændvidde, mens Auto ISO hjælper med den store forskel mellem ansigt, sand og vand."
+      "why": "Med f/5.6 kan du zoome mellem 70 og 120 mm uden at nå grænsen for den største åbning. Hold afstand til baggrunden."
     },
     {
       "id": "beach-child-running",
@@ -1008,7 +982,7 @@
       "family": "strand",
       "priority": 96,
       "subjects": ["child", "person"],
-      "conditions": { "action": ["running", "playing"], "movement": ["running"], "place": ["beach", "outdoor"], "light": ["daylight"], "distance": ["near", "medium"] },
+      "conditions": {"action": ["playing"], "movement": ["running"], "place": ["beach", "outdoor"], "light": ["daylight"], "distance": ["near", "medium"]},
       "gearStrategy": { "preferredLensRoles": ["people", "sports", "telephoto"] },
       "baseSettings": { "mode": "Tv", "focalLength": "70-150mm", "shutter": { "start": "1/1250", "range": ["1/1000", "1/2000"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på ansigt eller overkrop", "drive": "High-speed continuous" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
@@ -1034,7 +1008,7 @@
       "family": "børn",
       "priority": 95,
       "subjects": ["child", "person"],
-      "conditions": { "action": ["running"], "movement": ["running"], "place": ["outdoor", "garden", "field"], "light": ["daylight", "overcast"], "distance": ["near", "medium"] },
+      "conditions": {"movement": ["running"], "place": ["outdoor", "garden", "field"], "light": ["daylight", "overcast"], "distance": ["near", "medium"]},
       "gearStrategy": { "preferredLensRoles": ["people", "sports", "telephoto"] },
       "baseSettings": { "mode": "Tv", "focalLength": "70-150mm", "shutter": { "start": "1/1250", "range": ["1/1000", "1/1600"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på ansigt eller overkrop", "drive": "High-speed continuous" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
@@ -1047,7 +1021,7 @@
       "family": "børn",
       "priority": 94,
       "subjects": ["child", "baby", "person"],
-      "conditions": { "action": ["sleeping"], "movement": ["still"], "place": ["inside", "home"], "light": ["indoor", "window-light", "low-light"], "distance": ["near"] },
+      "conditions": {"action": ["sleeping"], "movement": ["still"], "place": ["inside", "home"], "light": ["indoor", "window-light", "low-light"], "distance": ["near"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "portraits"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "1/125", "range": ["1/125", "Auto"] }, "aperture": { "start": "f/2.0", "range": ["f/1.8", "f/2.8"] }, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
@@ -1060,7 +1034,7 @@
       "family": "mennesker",
       "priority": 94,
       "subjects": ["person"],
-      "conditions": { "action": ["running"], "movement": ["running"], "place": ["outdoor", "field", "beach"], "light": ["daylight", "overcast"], "distance": ["far"] },
+      "conditions": {"movement": ["running"], "place": ["outdoor", "field", "beach"], "light": ["daylight", "overcast"], "distance": ["far"]},
       "gearStrategy": { "preferredLensRoles": ["telephoto", "sports", "people"] },
       "baseSettings": { "mode": "Tv", "focalLength": "200-300mm", "shutter": { "start": "1/1600", "range": ["1/1250", "1/2000"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på overkroppen", "drive": "High-speed continuous" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
@@ -1073,13 +1047,14 @@
       "family": "børn",
       "priority": 96,
       "modePolicy": "fixed",
-      "subjects": ["child", "person"],
-      "conditions": { "action": ["playing"], "movement": ["running", "active-motion"], "place": ["inside", "home"], "light": ["indoor", "low-light"], "distance": ["near", "medium"] },
+      "motionShutter": {"fast": "1/500"},
+      "subjects": ["child", "person", "family"],
+      "conditions": {"action": ["playing", "jumping"], "movement": ["running", "active-motion"], "place": ["inside", "home"], "light": ["indoor", "low-light"], "distance": ["near", "medium"], "occasion": ["christmas"], "time": ["evening", "night-time", "day-time", "morning", "afternoon"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "wide"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "1/250", "range": ["1/250", "1/500"] }, "aperture": { "start": "f/1.8", "range": ["f/1.8", "f/2.8"] }, "iso": "Auto", "focus": "AI Servo på ansigt eller overkrop", "drive": "Continuous low" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo"],
-      "quickGuide": ["Brug Sigma ved 18-24mm, hvis pladsen er trang.", "Start ved 1/250 og f/1.8. Gå mod 1/500, hvis barnet løber hurtigt og der er nok lys.", "Hvis ISO ryger meget højt, så flyt legen tættere på et vindue, brug bounce-flash hvis det passer, eller accepter lidt bevægelse."],
-      "why": "Almindeligt stuelys er begrænset. 1/250 ved f/1.8 er et realistisk startpunkt på 80D; Auto ISO kan hjælpe, men over cirka ISO 6400 bliver støjen tydelig."
+      "quickGuide": ["Brug Sigma ved 18-24mm, hvis pladsen er trang.", "Ved rolig leg kan 1/250 være nok. Prøv 1/500 til løb. Det koster et trin lys.", "Flyt legen mod en lampe eller et vindue. Vælg Blitz, hvis du vil bruge Speedlite."],
+      "why": "Et barn, der løber, kræver kortere tid end en stille hånd. Ved f/1.8 skal fokus følge barnet tæt. Flyt legen mod et vindue, hvis ISO stiger."
     },
     {
       "id": "indoor-cozy-people",
@@ -1087,8 +1062,8 @@
       "family": "hverdag",
       "priority": 92,
       "modePolicy": "fixed",
-      "subjects": ["person", "group"],
-      "conditions": { "action": ["relaxing", "laughing"], "movement": ["gentle-motion", "active-motion"], "place": ["inside", "home"], "light": ["indoor", "window-light", "low-light"], "distance": ["near", "medium"] },
+      "subjects": ["person", "group", "family"],
+      "conditions": {"action": ["relaxing", "laughing"], "movement": ["gentle-motion", "active-motion"], "place": ["inside", "home"], "light": ["indoor", "window-light", "low-light"], "distance": ["near", "medium"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "wide"] },
       "baseSettings": { "mode": "M", "focalLength": "24-35mm", "shutter": { "start": "1/320", "range": ["1/250", "1/500"] }, "aperture": { "start": "f/2.8", "range": ["f/2.0", "f/4"] }, "iso": "Auto", "focus": "AI Servo på nærmeste ansigt", "drive": "Continuous low" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo"],
@@ -1101,8 +1076,8 @@
       "family": "hverdag",
       "priority": 93,
       "modePolicy": "fixed",
-      "subjects": ["person", "group"],
-      "conditions": { "action": ["eating"], "movement": ["gentle-motion"], "place": ["inside", "home", "party"], "light": ["indoor", "window-light", "low-light"], "distance": ["near", "medium"] },
+      "subjects": ["person", "group", "family"],
+      "conditions": {"action": ["eating"], "movement": ["gentle-motion"], "place": ["inside", "home", "party"], "light": ["indoor", "window-light", "low-light"], "distance": ["near", "medium"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "wide"] },
       "baseSettings": { "mode": "M", "focalLength": "24-35mm", "shutter": { "start": "1/320", "range": ["1/250", "1/500"] }, "aperture": { "start": "f/2.8", "range": ["f/2.0", "f/4"] }, "iso": "Auto", "focus": "AI Servo på nærmeste ansigt", "drive": "Continuous low" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo"],
@@ -1179,6 +1154,7 @@
       "title": "Sport i en indendørs hal",
       "family": "sport",
       "priority": 98,
+      "modePolicy": "fixed",
       "subjects": ["sport"],
       "conditions": { "action": ["jumping", "cycling"], "movement": ["running", "active-motion"], "place": ["sports-hall", "inside"], "light": ["indoor", "low-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "indoor"] },
@@ -1208,10 +1184,10 @@
       "subjects": ["food"],
       "conditions": { "place": ["restaurant", "inside"], "light": ["window-light", "indoor", "low-light"], "distance": ["close-up", "near"] },
       "gearStrategy": { "preferredLensRoles": ["close-up", "low-light", "walkaround"] },
-      "baseSettings": { "mode": "Av", "focalLength": "35-55mm", "shutter": { "start": "1/160", "range": ["1/125", "1/250"] }, "aperture": { "start": "f/5.6", "range": ["f/5", "f/5.6"] }, "iso": "Auto", "focus": "One Shot på rettens vigtigste detalje", "drive": "Single" },
+      "baseSettings": {"mode": "Av", "focalLength": "35-55mm", "shutter": {"start": "1/160", "range": ["1/125", "1/250"]}, "aperture": {"start": "f/5.6", "range": ["f/5.6", "f/8"]}, "iso": "Auto", "focus": "One Shot på rettens vigtigste detalje", "drive": "Single"},
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot", "setLensStabilizationOn"],
       "quickGuide": ["Sæt tallerkenen tæt på et vindue eller drej den mod rummets blødeste lys.", "Fotografér skråt ovenfra ved 35-55mm og start ved f/5.6.", "18-55mm-objektivet åbner ikke bredere end det her; brug Auto ISO hvis lyset ikke rækker."],
-      "why": "En tallerken har dybde, så f/4.5 holder mere af retten skarp. 18-55mm er kittets bedste close-up-objektiv, men det åbner kun til f/3.5-5.6, så Auto ISO gør resten af arbejdet i restaurantens lys."
+      "why": "Ved 55 mm er f/5.6 den største åbning på kitzoomen. Flyt tallerkenen mod et vindue, og stil kameraet mere vinkelret på retten for at få mere i fokus."
     },
     {
       "id": "waterfall-long-exposure",
@@ -1233,11 +1209,11 @@
       "priority": 120,
       "requiredTags": ["nd-filter"],
       "subjects": ["waterfall", "landscape", "nature"],
-      "conditions": { "movement": ["still"], "place": ["forest", "outdoor"], "light": ["daylight", "overcast", "shade"], "distance": ["medium", "far"], "technique": ["long-exposure"], "equipment": ["nd-filter"] },
+      "conditions": { "movement": ["still"], "place": ["forest", "outdoor"], "light": ["daylight", "bright-sun", "overcast", "shade"], "distance": ["medium", "far"], "technique": ["long-exposure"], "equipment": ["nd-filter"] },
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"], "support": ["tripod", "nd-filter"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "1/2s", "range": ["1/4s", "2s"] }, "aperture": { "start": "f/11", "range": ["f/8", "f/16"] }, "iso": { "start": "100", "range": ["100", "200"] }, "focus": "One Shot på en sten cirka en tredjedel inde i billedet", "drive": "2 sek. selvudløser" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Sæt kameraet på stativ og komponér først. Hvis ND-filteret er meget mørkt, så fokusér før du monterer det.", "Start ved 1/2 sek., f/11 og ISO 100.", "Er billedet stadig for lyst, brug stærkere ND-filter eller kortere lukkertid."],
+      "quickGuide": ["Sæt kameraet på stativ og komponér først. Hvis ND-filteret er meget mørkt, så fokusér før du monterer det.", "Ved cirka EV15 kræver 1/2 sek. ved f/11 og ISO 100 omtrent 7 trin ND. Vælg styrken efter lysmåling. Uden filter kan du vente på svagere lys eller vælge Frys bevægelsen.", "Er billedet stadig for lyst, brug stærkere ND-filter eller kortere lukkertid."],
       "why": "ND-filteret fjerner lys, så du kan bruge lang lukkertid i dagslys. Derfor giver 1/2 sekund mening her, men ikke som almindelig dagslysindstilling uden filter."
     },
     {
@@ -1350,11 +1326,11 @@
       "family": "natur",
       "priority": 98,
       "subjects": ["river", "landscape", "nature"],
-      "conditions": { "place": ["forest", "outdoor"], "light": ["overcast", "shade", "daylight"], "distance": ["medium", "far"], "technique": ["long-exposure"] },
+      "conditions": { "place": ["forest", "outdoor"], "light": ["overcast", "shade", "low-light"], "distance": ["medium", "far"], "technique": ["long-exposure"] },
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "1/4s", "range": ["1/8s", "1s"] }, "aperture": { "start": "f/11", "range": ["f/8", "f/16"] }, "iso": { "start": "100", "range": ["100", "200"] }, "focus": "One Shot på en fast sten eller bred", "drive": "2 sek. selvudløser" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Stil kameraet helt fast og brug en sten, gren eller bred som skarp reference.", "Start ved 1/4 sek., f/11 og ISO 100.", "Gør tiden længere for blødere vand og kortere, hvis strømmen mister al struktur."],
+      "quickGuide": ["Stil kameraet helt fast og brug en sten, gren eller bred som skarp reference.", "Start ved 1/4 sek., f/11 og ISO 100 i dyb skygge. Ved kraftigere lys skal du bruge en kortere tid eller et ND-filter.", "Gør tiden længere for blødere vand og kortere, hvis strømmen mister al struktur."],
       "why": "En kvart sekund viser vandets retning uden nødvendigvis at gøre hele strømmen ensartet, mens f/11 holder omgivelserne skarpe."
     },
     {
@@ -1364,11 +1340,11 @@
       "priority": 97,
       "subjects": ["lake", "reflection", "landscape", "nature"],
       "conditions": { "movement": ["still"], "place": ["water", "outdoor"], "time": ["morning", "evening"], "light": ["daylight", "low-light"], "distance": ["far"] },
-      "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"] },
-      "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "1/15s", "range": ["1/8s", "1/60"] }, "aperture": { "start": "f/8", "range": ["f/5.6", "f/11"] }, "iso": { "start": "100", "range": ["100", "400"] }, "focus": "One Shot på den fjerneste tydelige bred", "drive": "2 sek. selvudløser" },
-      "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Hold kameraet helt fast og placér bredden, så spejlingen får omtrent lige meget plads.", "Start ved 18-35mm, 1/15 sek., f/8 og ISO 100.", "Justér kun lukkertiden, når morgen- eller aftenlyset ændrer sig."],
-      "why": "M fastholder f/8 og ISO 100 for detaljer i både landskab og spejling, mens lukkertiden følger det rolige lys."
+      "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"], "support": ["tripod"] },
+      "baseSettings": { "mode": "Av", "focalLength": "18-35mm", "shutter": "Auto", "aperture": { "start": "f/8", "range": ["f/5.6", "f/11"] }, "iso": { "start": "100", "range": ["100", "400"] }, "focus": "One Shot på den fjerneste tydelige bred", "drive": "2 sek. selvudløser" },
+      "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
+      "quickGuide": ["Hold kameraet helt fast og placér bredden, så spejlingen får omtrent lige meget plads.", "Prøv Av ved 18–35 mm, f/8 og ISO 100. Kameraet vælger tiden efter lyset. Vælg M og en fast tid, hvis du vil styre spejlingens struktur.", "Tjek højlys i vandet. Prøv lidt minus i Av, hvis den lyse spejling mister detaljer."],
+      "why": "Av holder blænden fast og kan følge skiftet fra dæmpet morgenlys til dagslys."
     },
     {
       "id": "mountain-landscape-daylight",
@@ -1429,6 +1405,7 @@
       "family": "festival",
       "priority": 106,
       "requiredTags": ["festival"],
+      "modePolicy": "fixed",
       "subjects": ["festival", "concert", "performer"],
       "conditions": { "action": ["performing", "singing"], "movement": ["active-motion", "running"], "place": ["festival-site", "stage", "outdoor"], "time": ["evening", "night-time"], "light": ["stage-light", "low-light", "night"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "wide"] },
@@ -1443,13 +1420,14 @@
       "family": "festival",
       "priority": 104,
       "requiredTags": ["festival"],
+      "modePolicy": "fixed",
       "subjects": ["festival", "concert", "performer"],
       "conditions": { "action": ["performing", "singing"], "movement": ["active-motion"], "place": ["festival-site", "stage", "outdoor"], "time": ["evening", "night-time"], "light": ["stage-light", "low-light", "night"], "distance": ["far"] },
       "gearStrategy": { "preferredLensRoles": ["telephoto", "animals"] },
-      "baseSettings": { "mode": "M", "focalLength": "150-300mm", "shutter": { "start": "1/640", "range": ["1/500", "1/1000"] }, "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" }, "iso": "Auto", "focus": "AI Servo på artistens overkrop", "drive": "Continuous low" },
+      "baseSettings": { "mode": "M", "focalLength": "150-300mm", "shutter": { "start": "1/250", "range": ["1/125", "1/1000"] }, "aperture": { "start": "f/5.6", "strategy": "wide-open-at-tele" }, "iso": "Auto", "focus": "AI Servo på artistens overkrop", "drive": "Continuous low" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setAiServo", "setLensStabilizationOn"],
-      "quickGuide": ["Brug 70-300mm og start omkring 150-200mm, så artisten er lettere at finde.", "Lås 1/640 og f/5.6; forvent høj ISO.", "Tag korte serier, når artisten står i det kraftigste lys."],
-      "why": "Teleobjektivet er nødvendigt på afstand, men f/5.6 kræver højere ISO. 1/640 prioriterer stadig et skarpt ansigt."
+      "quickGuide": ["Brug 70-300mm og start omkring 150-200mm, så artisten er lettere at finde.", "Prøv 1/250 og f/5.6 i belyste øjeblikke. Hvis ISO rammer loftet, prøv 1/125 med støtte ved en rolig artist. Vælg 1/500 i tydeligt scenelys til hurtig bevægelse.", "Tag korte serier, når artisten står i det kraftigste lys."],
+      "why": "Teleobjektivet giver et tættere udsnit fra afstand. Ved f/5.6 kan der mangle lys, især uden for scenelyset."
     },
     {
       "id": "concert-singer-spotlight",
@@ -1458,6 +1436,7 @@
       "priority": 109,
       "requiredTags": ["spotlight"],
       "isoPolicy": "fixed",
+      "modePolicy": "fixed",
       "subjects": ["singer", "performer", "concert", "festival"],
       "conditions": { "action": ["singing", "performing"], "movement": ["active-motion"], "place": ["stage"], "light": ["stage-light", "low-light", "spotlight"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
@@ -1472,6 +1451,7 @@
       "family": "koncert",
       "priority": 107,
       "requiredTags": ["colored-stage-light"],
+      "modePolicy": "fixed",
       "subjects": ["performer", "concert", "festival"],
       "conditions": { "action": ["performing", "singing"], "movement": ["active-motion"], "place": ["stage", "festival-site"], "time": ["evening", "night-time"], "light": ["stage-light", "low-light", "colored-stage-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "wide"] },
@@ -1486,6 +1466,7 @@
       "family": "koncert",
       "priority": 108,
       "requiredTags": ["drummer"],
+      "modePolicy": "fixed",
       "subjects": ["drummer", "performer", "concert"],
       "conditions": { "action": ["performing"], "movement": ["running", "active-motion"], "place": ["stage"], "light": ["stage-light", "low-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
@@ -1500,6 +1481,7 @@
       "family": "koncert",
       "priority": 105,
       "requiredTags": ["band"],
+      "modePolicy": "fixed",
       "subjects": ["band", "performer", "concert"],
       "conditions": { "action": ["performing"], "movement": ["active-motion"], "place": ["stage"], "light": ["stage-light", "low-light"], "distance": ["medium"] },
       "gearStrategy": { "preferredLensRoles": ["wide", "low-light", "people"] },
@@ -1528,6 +1510,7 @@
       "family": "festival",
       "priority": 105,
       "requiredTags": ["festival", "audience"],
+      "modePolicy": "fixed",
       "subjects": ["audience", "group", "festival", "concert"],
       "conditions": { "action": ["cheering", "dancing"], "movement": ["active-motion"], "place": ["festival-site", "outdoor"], "time": ["evening", "night-time"], "light": ["stage-light", "low-light", "night"], "distance": ["near", "medium", "far"], "style": ["crowd-shot"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "wide", "people"] },
@@ -1556,6 +1539,7 @@
       "family": "festival",
       "priority": 103,
       "requiredTags": ["backstage"],
+      "modePolicy": "fixed",
       "subjects": ["performer", "person"],
       "conditions": { "style": ["candid"], "action": ["relaxing", "laughing"], "movement": ["gentle-motion", "active-motion"], "place": ["backstage", "inside"], "light": ["indoor", "low-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "indoor"] },
@@ -1570,6 +1554,7 @@
       "family": "festival",
       "priority": 106,
       "requiredTags": ["festival", "dj"],
+      "modePolicy": "fixed",
       "subjects": ["dj", "performer", "festival", "concert"],
       "conditions": { "action": ["performing"], "movement": ["active-motion"], "place": ["festival-site", "stage", "nightclub"], "time": ["night-time", "evening"], "light": ["stage-light", "low-light", "night", "colored-stage-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "wide", "people"] },
@@ -1601,9 +1586,9 @@
       "subjects": ["stars"],
       "conditions": { "movement": ["still"], "place": ["city-edge", "outdoor"], "direction": ["toward-city", "away-from-city"], "light": ["night", "low-light", "light-pollution", "dark-sky"], "time": ["night-time"], "distance": ["far"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
-      "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "6s", "range": ["4s", "10s"] }, "aperture": { "start": "f/2", "range": ["f/1.8", "f/2.8"] }, "iso": { "start": "1200", "range": ["800", "1600"] }, "focus": "Manuel fokus på en klar stjerne", "drive": "2 sek. selvudløser eller Canon Camera Connect" },
+      "baseSettings": {"mode": "M", "focalLength": "18mm", "shutter": {"start": "6s", "range": ["4s", "10s"]}, "aperture": {"start": "f/2", "range": ["f/1.8", "f/2.8"]}, "iso": {"start": "1250", "range": ["800", "1600"]}, "focus": "Manuel fokus på en klar stjerne", "drive": "2 sek. selvudløser eller Canon Camera Connect"},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "useCanonCameraConnect"],
-      "quickGuide": ["Brug Sigma ved 18mm og find et sted uden en lampe direkte foran kameraet.", "Start med 6 sek., f/2 og ISO 1200.", "Tilføj Mod byen eller Væk fra byen; appen skifter derefter til den mere præcise profil."],
+      "quickGuide": ["Brug Sigma ved 18mm og find et sted uden en lampe direkte foran kameraet.", "Start med 6 sek., f/2 og ISO 1250.", "Tilføj Mod byen eller Væk fra byen; appen skifter derefter til den mere præcise profil."],
       "why": "Ved bykanten varierer himlen meget med retningen. Dette er et forsigtigt mellemtrin, indtil lyskuplens placering er valgt."
     },
     {
@@ -1641,7 +1626,7 @@
       "priority": 114,
       "requiredTags": ["moon", "city"],
       "subjects": ["moon"],
-      "conditions": { "movement": ["still"], "place": ["city", "street"], "direction": ["toward-city"], "light": ["twilight", "night", "light-pollution", "low-light"], "time": ["twilight", "night-time"], "distance": ["far"] },
+      "conditions": {"movement": ["still"], "place": ["city", "street"], "direction": ["toward-city"], "light": ["night", "light-pollution", "low-light"], "time": ["twilight", "night-time"], "distance": ["far"]},
       "gearStrategy": { "preferredLensRoles": ["moon", "telephoto"], "support": ["tripod-optional"] },
       "baseSettings": { "mode": "M", "focalLength": "70-150mm", "shutter": { "start": "1/125", "range": ["1/60", "1/250"] }, "aperture": { "start": "f/5.6", "range": ["f/5.6", "f/8"] }, "iso": { "start": "400", "range": ["200", "800"] }, "focus": "One Shot på en fjern bygning eller månekanten", "drive": "Single eller 2 sek. selvudløser" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot", "setLensStabilizationOn"],
@@ -1657,10 +1642,10 @@
       "subjects": ["star-trails", "stars"],
       "conditions": { "movement": ["still"], "place": ["city", "street"], "direction": ["toward-city"], "light": ["night", "light-pollution", "low-light"], "time": ["night-time"], "distance": ["far"], "technique": ["long-exposure", "interval-sequence"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
-      "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "8s", "range": ["5s", "10s"] }, "aperture": { "start": "f/2.8", "range": ["f/2.8", "f/4"] }, "iso": { "start": "400", "range": ["200", "800"] }, "focus": "Manuel fokus på en klar stjerne eller fjern lyskilde", "drive": "Gentagen fjernudløsning" },
-      "exposurePlan": { "timing": "Når himlen er helt mørk og de klareste stjerner er synlige", "perFrame": "8 sek.", "frames": "225 billeder", "interval": "0-1 sek. mellem billeder", "total": "Ca. 30-34 min.", "control": "Brug EOS 80D's indbyggede intervaltimer til serien. Canon Camera Connect kan bruges til testbilleder/fjernudløser, ikke som automatisk intervaltimer.", "alternative": "Slå Long exposure noise reduction fra til serier. Flyt kompositionen væk fra direkte lamper, før du hæver ISO." },
+      "baseSettings": {"mode": "M", "focalLength": "18mm", "shutter": {"start": "8s", "range": ["5s", "10s"]}, "aperture": {"start": "f/2.8", "range": ["f/2.8", "f/4"]}, "iso": {"start": "400", "range": ["200", "800"]}, "focus": "Manuel fokus på en klar stjerne eller fjern lyskilde", "drive": "EOS 80D intervaltimer"},
+      "exposurePlan": {"timing": "Begynd i mørke. Kontrollér himlens lys lokalt.", "perFrame": "8 sek.", "frames": "225 billeder", "interval": "10 sek. fra start til start", "total": "Ca. 38 min.", "control": "Sæt antal til 00. Stop selv efter ca. 225 billeder. Test tre skud først. Forlæng intervallet, hvis kortet ikke følger med.", "alternative": "Slå Long exposure noise reduction fra til serier. Flyt kompositionen væk fra direkte lamper, før du hæver ISO.", "intervalSeconds": 10, "targetFrames": 225},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "use80dIntervalTimer"],
-      "quickGuide": ["Brug 18mm, stativ og skærm objektivet mod direkte gadelys.", "Tag et testbillede ved 8 sek., f/2.8 og ISO 400 og kontrollér højlys.", "Brug EOS 80D intervaltimer med 0-1 sek. pause, og slå Long exposure noise reduction fra før serien."],
+      "quickGuide": ["Brug 18mm, stativ og skærm objektivet mod direkte gadelys.", "Tag et testbillede ved 8 sek., f/2.8 og ISO 400 og kontrollér højlys.", "Afslut Live View efter fokusering. Slå støjreduktion ved lang eksponering fra. Vælg interval 10 sek. og antal 00."],
       "why": "Mange korte billeder holder byhimlen og lamperne under kontrol. Serien kan stadig samles til synlige spor fra de klareste stjerner."
     },
     {
@@ -1672,10 +1657,10 @@
       "subjects": ["meteor-shower", "stars"],
       "conditions": { "movement": ["still"], "place": ["field", "city-edge", "outdoor"], "direction": ["away-from-city"], "light": ["night", "low-light", "dark-sky"], "time": ["night-time"], "distance": ["far"], "technique": ["interval-sequence"] },
       "gearStrategy": { "preferredLensRoles": ["astro", "wide"], "support": ["tripod", "remote-release"] },
-      "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "8s", "range": ["6s", "10s"] }, "aperture": { "start": "f/1.8", "range": ["f/1.8", "f/2.2"] }, "iso": { "start": "2000", "range": ["1600", "3200"] }, "focus": "Manuel fokus på en klar stjerne", "drive": "Gentagen fjernudløsning" },
-      "exposurePlan": { "timing": "Fra fuldt mørke og mindst 60 min. omkring meteorregnens forventede maksimum", "perFrame": "8 sek.", "frames": "400-800 billeder", "interval": "0-1 sek. mellem billeder", "total": "Ca. 55-120 min.", "control": "Brug EOS 80D's indbyggede intervaltimer til serien. Canon Camera Connect kan bruges til testbilleder/fjernudløser, ikke som automatisk intervaltimer.", "alternative": "Slå Long exposure noise reduction fra til serier. Drej længere væk fra byens lyskuppel før du sænker lukkertiden." },
+      "baseSettings": {"mode": "M", "focalLength": "18mm", "shutter": {"start": "8s", "range": ["6s", "10s"]}, "aperture": {"start": "f/1.8", "range": ["f/1.8", "f/2.2"]}, "iso": {"start": "2000", "range": ["1600", "3200"]}, "focus": "Manuel fokus på en klar stjerne", "drive": "EOS 80D intervaltimer"},
+      "exposurePlan": {"timing": "Vælg en mørk time omkring det forventede maksimum.", "perFrame": "8 sek.", "frames": "400 billeder", "interval": "10 sek. fra start til start", "total": "Ca. 67 min.", "control": "Sæt antal til 00. Stop selv efter ca. 400 billeder. Test tre skud først. Forlæng intervallet, hvis kortet ikke følger med.", "alternative": "Slå Long exposure noise reduction fra til serier. Drej længere væk fra byens lyskuppel før du sænker lukkertiden.", "intervalSeconds": 10, "targetFrames": 400},
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus", "useLiveViewForAstro", "use80dIntervalTimer"],
-      "quickGuide": ["Placér byen bag kameraet og brug en fri horisont over marken.", "Start med 8 sek., f/1.8 og ISO 2000 ved 18mm.", "Brug EOS 80D intervaltimer og slå Long exposure noise reduction fra. Mange billeder er vigtigere end én lang eksponering."],
+      "quickGuide": ["Placér byen bag kameraet og brug en fri horisont over marken.", "Start med 8 sek., f/1.8 og ISO 2000 ved 18mm.", "Afslut Live View efter fokusering. Slå støjreduktion ved lang eksponering fra. Vælg interval 10 sek. og antal 00."],
       "why": "Meteorer fanges gennem mange forsøg. Den mørkere retning øger kontrasten, mens korte billeder begrænser både stjernespor og restlys fra byen."
     },
     {
@@ -1692,7 +1677,7 @@
       "baseSettings": { "mode": "M", "focalLength": "18mm", "shutter": { "start": "1/60", "range": ["1/40", "1/100"] }, "aperture": { "start": "f/4", "range": ["f/2.8", "f/5.6"] }, "iso": { "start": "800", "range": ["400", "1600"] }, "focus": "One Shot på en sæderække cirka en tredjedel inde i salen", "drive": "Single" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot", "setAntiFlicker"],
       "quickGuide": ["Brug Sigma ved 18mm og hold kameraet helt vandret midt i salen.", "Start med 1/60, f/4 og ISO 800.", "Kontrollér hjørner og lamper; sænk ISO, hvis salelyset mister detaljer."],
-      "why": "Med salelyset tændt kan rummet vises rent ved en moderat blænde. 1/60 er håndholdbart ved 18mm og begrænser almindeligt lysflimmer."
+      "why": "Med salelyset tændt kan rummet vises rent ved en moderat blænde. Tjek for striber. Ved 50 Hz net kan 1/50 være værd at prøve på et roligt motiv."
     },
     {
       "id": "cinema-room-overview",
@@ -1911,7 +1896,7 @@
       "isoPolicy": "fixed",
       "requiredTags": ["child", "forest", "running"],
       "subjects": ["child", "person"],
-      "conditions": { "action": ["running", "playing"], "movement": ["running"], "place": ["forest", "outdoor"], "light": ["shade", "overcast", "low-light"], "distance": ["medium", "far"] },
+      "conditions": {"action": ["playing"], "movement": ["running"], "place": ["forest", "outdoor"], "light": ["shade", "overcast", "low-light"], "distance": ["medium", "far"]},
       "gearStrategy": { "preferredLensRoles": ["people", "sports", "telephoto"] },
       "baseSettings": { "mode": "Tv", "focalLength": "70-150mm", "shutter": { "start": "1/1000", "range": ["1/800", "1/1600"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på ansigt eller overkrop", "drive": "High-speed continuous" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
@@ -1931,8 +1916,8 @@
       "gearStrategy": { "preferredLensRoles": ["people", "portraits", "wide"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "1/250", "range": ["1/250", "Auto"] }, "aperture": { "start": "f/4.5", "range": ["f/4.5", "f/5.6"] }, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": ["Brug Sigma ved 35mm og hold horisonten fri af hovederne.", "Start i Av ved f/4 og Auto ISO; kontrollér mindst 1/250.", "Placér menneskerne tæt på samme afstand, så alle er skarpe."],
-      "why": "f/4 giver mere sikker dybdeskarphed til flere mennesker end et enkeltportræt, mens 35mm bevarer både personer og strandmiljø."
+      "quickGuide": ["Brug Sigma ved 35mm og hold horisonten fri af hovederne.", "Vælg Av og Auto ISO. Kontrollér mindst 1/250 i søgeren.", "Placér menneskerne tæt på samme afstand, så alle er skarpe."],
+      "why": "f/4.5 giver mere dybdeskarphed end en stor åbning til et enkeltportræt, mens 35mm bevarer både personer og strandmiljø."
     },
     {
       "id": "beach-group-still",
@@ -1942,7 +1927,7 @@
       "modePolicy": "fixed",
       "isoPolicy": "fixed",
       "requiredTags": ["group", "beach", "still"],
-      "subjects": ["group", "person"],
+      "subjects": ["group", "person", "family"],
       "conditions": { "action": ["posing"], "movement": ["still"], "place": ["beach", "outdoor"], "light": ["daylight", "overcast", "backlight"], "distance": ["medium"], "style": ["group-portrait"] },
       "gearStrategy": { "preferredLensRoles": ["people", "wide", "walkaround"] },
       "baseSettings": { "mode": "Av", "focalLength": "28-35mm", "shutter": { "start": "1/250", "range": ["1/250", "Auto"] }, "aperture": { "start": "f/5.6", "range": ["f/4", "f/8"] }, "iso": "Auto", "focus": "One Shot på et ansigt i forreste række", "drive": "Single" },
@@ -2328,7 +2313,7 @@
       "subjects": ["bird"],
       "conditions": { "movement": ["flight"], "place": ["outdoor", "field", "water", "beach"], "time": ["day-time", "morning", "afternoon"], "light": ["daylight", "overcast"], "distance": ["far"] },
       "gearStrategy": { "preferredLensRoles": ["birds", "telephoto"] },
-      "baseSettings": { "mode": "Tv", "focalLength": "250-300mm", "shutter": { "start": "1/2000", "range": ["1/1600", "1/2500"] }, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på fuglens krop", "drive": "High-speed continuous" },
+      "baseSettings": {"mode": "Tv", "focalLength": "250-300mm eller 200mm", "shutter": {"start": "1/2000", "range": ["1/1600", "1/2500"]}, "aperture": "Auto", "iso": "Auto", "focus": "AI Servo på fuglens krop", "drive": "High-speed continuous"},
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setAiServo", "setHighSpeedContinuous", "setLensStabilizationOn"],
       "quickGuide": ["Start lidt bredere end 300mm, find fuglen, og zoom ind.", "Brug Tv ved 1/2000 og Auto ISO.", "Følg kroppen roligt og tag korte serier, når fuglen fylder nok i søgeren."],
       "why": "Fugle i luften er svære både på afstand og i fart. 1/2000 prioriterer skarp bevægelse; Auto ISO må gerne betale for lyset."
@@ -2373,7 +2358,7 @@
       "subjects": ["landscape", "nature"],
       "conditions": { "weather": ["snow"], "place": ["outdoor", "countryside", "field", "garden", "street"], "light": ["daylight", "bright-sun", "overcast"], "movement": ["still"] },
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"] },
-      "baseSettings": { "mode": "Av", "focalLength": "18-35mm", "shutter": "Auto", "aperture": { "start": "f/8", "range": ["f/5.6", "f/11"] }, "iso": { "start": "100", "range": ["100", "400"] }, "exposureCompensation": { "start": "+1.5", "range": ["+1", "+2"] }, "focus": "One Shot", "drive": "Single" },
+      "baseSettings": {"mode": "Av", "focalLength": "18-35mm", "shutter": "Auto", "aperture": {"start": "f/8", "range": ["f/5.6", "f/11"]}, "iso": {"start": "100", "range": ["100", "400"]}, "exposureCompensation": {"start": "+1", "range": ["+1", "+2"]}, "focus": "One Shot", "drive": "Single"},
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
       "quickGuide": ["Brug +1 til +2 trins positiv eksponeringskompensation; ellers gør lysmåleren den hvide sne grå.", "Start i Av ved f/8 for skarphed i hele landskabet.", "Tjek histogrammet, så sneen ikke mister al struktur i det helt hvide."],
       "why": "Sne fylder rammen med en lys, hvid flade, som kameraets lysmåler fejlagtigt tolker som for lyst og derfor gør for mørk. Positiv eksponeringskompensation retter fejlen; den mindre blændeåbning holder både sne og motiv skarpt."
@@ -2388,8 +2373,8 @@
       "gearStrategy": { "preferredLensRoles": ["people", "normal", "portraits"], "optional": ["flash"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": "Auto", "aperture": { "start": "f/4", "range": ["f/2.8", "f/5.6"] }, "iso": "100", "focus": "One Shot på nærmeste øje", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot", "setSpotMetering"],
-      "quickGuide": ["Flyt personen til åben skygge, hvis det er muligt — det er den nemmeste løsning på hård middagssol.", "Er der ingen skygge: vend personen med solen bag eller til siden som modlys, og fyld ansigtet med bounce-blitzen.", "Spotmål på ansigtet, ikke den lyse baggrund, så du undgår helt mørke skygger under øjnene."],
-      "why": "Sol højt på himlen skaber hårde skygger under øjne og næse, og et kontrastspring kameraet ikke kan gengive i ét billede. Skygge eller fill-blitz udligner forskellen, i stedet for at forsøge at redde det bagefter."
+      "quickGuide": ["Flyt personen til åben skygge, hvis det er muligt — det er den nemmeste løsning på hård middagssol.", "Vend personen med solen bagved eller til siden. Prøv en lys reflektor eller naturlig refleksion på ansigtet.", "Spotmål på ansigtet, ikke den lyse baggrund, så du undgår helt mørke skygger under øjnene."],
+      "why": "Sol højt på himlen skaber hårde skygger under øjne og næse, og et kontrastspring kameraet ikke kan gengive i ét billede. Åben skygge eller en reflektor dæmper kontrasten."
     },
     {
       "id": "child-crawling",
@@ -2461,7 +2446,7 @@
       "title": "Barn med bedsteforældre",
       "family": "børn",
       "priority": 85,
-      "subjects": ["child", "grandparent", "person"],
+      "subjects": ["child", "grandparent", "person", "family"],
       "conditions": { "action": ["relaxing", "laughing"], "movement": ["still", "gentle-motion"], "place": ["inside", "home", "outdoor", "garden"], "light": ["daylight", "indoor", "window-light"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["people", "low-light", "portraits"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "Auto", "range": ["1/160", "1/500"] }, "aperture": { "start": "f/2.8", "range": ["f/2", "f/4"] }, "iso": "Auto", "focus": "One Shot på det nærmeste ansigt", "drive": "Single" },
@@ -2475,7 +2460,7 @@
       "family": "portræt",
       "priority": 84,
       "subjects": ["child", "person"],
-      "conditions": { "style": ["portrait", "single-portrait", "classic-portrait"], "movement": ["still"], "place": ["outdoor", "inside", "home"], "light": ["daylight", "overcast", "indoor", "window-light"], "distance": ["near", "medium"] },
+      "conditions": {"style": ["portrait", "single-portrait", "classic-portrait"], "movement": ["still"], "place": ["outdoor", "inside", "home"], "light": ["daylight", "overcast", "indoor", "window-light"], "distance": ["near", "medium"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people", "portraits"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "1/250", "range": ["1/200", "1/500"] }, "aperture": { "start": "f/2.8", "range": ["f/2", "f/8"] }, "iso": "Auto", "focus": "One Shot på det nærmeste øje", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
@@ -2487,7 +2472,7 @@
       "title": "Familie omkring bål",
       "family": "hverdag",
       "priority": 91,
-      "subjects": ["person", "group", "child"],
+      "subjects": ["person", "group", "child", "family"],
       "conditions": { "action": ["relaxing", "laughing"], "place": ["bonfire", "outdoor", "garden"], "time": ["evening", "night-time"], "light": ["low-light", "night"], "movement": ["still", "gentle-motion"], "distance": ["near", "medium"] },
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "1/60", "range": ["1/30", "1/125"] }, "aperture": { "start": "f/2", "range": ["f/1.8", "f/2.8"] }, "iso": { "start": "1600", "range": ["800", "3200"] }, "focus": "One Shot på det nærmeste ansigt oplyst af bålet", "drive": "Single" },
@@ -2644,7 +2629,7 @@
       "family": "landskab",
       "priority": 87,
       "subjects": ["clouds", "landscape", "nature"],
-      "conditions": { "place": ["outdoor", "field", "countryside"], "weather": ["windy", "overcast"], "light": ["daylight", "overcast"], "movement": ["still"], "distance": ["far"], "technique": ["long-exposure"], "equipment": ["nd-filter"] },
+      "conditions": {"place": ["outdoor", "field", "countryside"], "weather": ["windy"], "light": ["daylight", "overcast"], "movement": ["still"], "distance": ["far"], "technique": ["long-exposure"], "equipment": ["nd-filter"]},
       "gearStrategy": { "preferredLensRoles": ["wide", "walkaround"] },
       "baseSettings": { "mode": "M", "focalLength": "18-35mm", "shutter": { "start": "30s", "range": ["15s", "60s"] }, "aperture": { "start": "f/11", "range": ["f/8", "f/16"] }, "iso": { "start": "100", "range": ["100", "200"] }, "focus": "One Shot på et fast landskabselement", "drive": "2 sek. selvudløser" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
@@ -2713,7 +2698,7 @@
       "gearStrategy": { "preferredLensRoles": ["close-up", "low-light"] },
       "baseSettings": { "mode": "Tv", "focalLength": "35-55mm", "shutter": { "start": "1/125", "range": ["1/60", "1/250"] }, "aperture": "Auto", "iso": { "start": "800", "range": ["400", "3200"] }, "focus": "Manuel fokus på en gnist eller flammetop", "drive": "Continuous low" },
       "cameraActions": ["setTvMode", "setShutter", "setIso", "setLensManualFocus"],
-      "quickGuide": ["Gå tæt på flammerne med 18-55mm ved 35-55mm.", "Brug manuel fokus — autofokus har svært ved at låse på bevægelige flammer.", "Prøv 1/125 for at fange flammeformen skarpt, eller langsommere for mere flow."],
+      "quickGuide": ["Hold sikker afstand til ilden. Brug zoom til at vælge udsnittet.", "Brug manuel fokus — autofokus har svært ved at låse på bevægelige flammer.", "Prøv 1/125 for at fange flammeformen skarpt, eller langsommere for mere flow."],
       "why": "Flammer bevæger sig konstant og har et enormt kontrastspring mellem det gloende og det mørke omkring. Manuel fokus og en moderat lukkertid balancerer skarphed og bevægelse."
     },
     {
@@ -2722,7 +2707,7 @@
       "family": "hverdag",
       "priority": 87,
       "subjects": ["fire", "person", "object"],
-      "conditions": { "place": ["inside", "home"], "light": ["indoor", "low-light"], "movement": ["still", "gentle-motion"], "distance": ["near", "medium"] },
+      "conditions": {"place": ["inside", "home"], "light": ["indoor", "low-light"], "movement": ["still", "gentle-motion"], "distance": ["near", "medium"], "occasion": ["christmas"]},
       "gearStrategy": { "preferredLensRoles": ["low-light", "people"] },
       "baseSettings": { "mode": "Av", "focalLength": "35mm", "shutter": { "start": "1/60", "range": ["1/30", "1/125"] }, "aperture": { "start": "f/2", "range": ["f/1.8", "f/2.8"] }, "iso": { "start": "1600", "range": ["800", "3200"] }, "focus": "One Shot på det nærmeste ansigt eller stearinlyset", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
@@ -2792,7 +2777,7 @@
       "baseSettings": { "mode": "Av", "focalLength": "100-200mm", "shutter": { "start": "Auto", "range": ["1/125", "1/500"] }, "aperture": { "start": "f/5.6", "range": ["f/4.5", "f/5.6"] }, "iso": "Auto", "focus": "One Shot på øjnene", "drive": "Single" },
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot", "setSpotMetering"],
       "quickGuide": ["Brug 70-300mm for at komme tæt på ansigtet uden at forstyrre fra salen.", "Spotmål på ansigtet, så scenelyset ikke narrer eksponeringen.", "Vent på naturlige gestus eller pauser i talen for det mest levende udtryk."],
-      "why": "En taler bevæger sig typisk roligt, så fokus kan være på ansigtet frem for hurtig fokusopfølgning. Spotmåling holder ansigtet korrekt eksponeret i det ofte ujævne scenelys."
+      "why": "En taler bevæger sig typisk roligt, så fokus kan være på ansigtet frem for hurtig fokusopfølgning. Spotmåling kan hjælpe med at vurdere ansigtet i det ofte ujævne scenelys."
     },
     {
       "id": "award-ceremony",
@@ -2825,12 +2810,13 @@
       "title": "Solformørkelse",
       "family": "astro",
       "priority": 89,
+      "warning": "Stop uden et egnet solfilter beregnet til fotografering, sikkert monteret foran objektivet. Et ND-filter eller formørkelsesbriller er utilstrækkelige. Undgå den optiske søger. Få filteret kontrolleret af en fagkyndig først.",
       "subjects": ["solar-eclipse"],
       "conditions": { "movement": ["still"], "light": ["daylight", "bright-sun"], "distance": ["far"], "time": ["midday", "day-time"] },
       "gearStrategy": { "preferredLensRoles": ["telephoto"] },
       "baseSettings": { "mode": "M", "focalLength": "300mm", "shutter": { "start": "1/1000", "range": ["1/2000", "1/500"] }, "aperture": { "start": "f/8", "range": ["f/8", "f/11"] }, "iso": { "start": "100", "range": ["100", "200"] }, "focus": "Manuel fokus på solens kant", "drive": "Single" },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setLensManualFocus"],
-      "quickGuide": ["Brug ALTID et certificeret solfilter foran objektivet — uden filter ødelægger solen både øjne og sensor på sekunder.", "Zoom helt ud til 300mm på 70-300mm og fokusér manuelt på solens kant.", "Test eksponeringen før formørkelsen starter, og finjustér undervejs som lyset falder."],
+      "quickGuide": ["Behold det korrekte frontfilter på under hele denne øvelse.", "Brug skærmen med filteret monteret. Følg filterproducentens anbefaling om eksponering først.", "Værdierne er kun eksempler og afhænger af filterets transmission."],
       "why": "Solen er ekstremt lys, selv delvist formørket. Et solfilter er ikke valgfrit — det er en sikkerhedsforanstaltning for både øjne og udstyr, ikke kun en fotografisk indstilling."
     },
     {
@@ -3071,9 +3057,12 @@
       "title": "Portræt foran en travl gågade om aftenen",
       "family": "portræt",
       "priority": 84,
+      "flashMode": "fill",
+      "modePolicy": "fixed",
+      "isoPolicy": "fixed",
       "subjects": ["person"],
-      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "street", "city"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"]},
-      "gearStrategy": {"preferredLensRoles": ["people", "wide", "low-light"], "optional": ["flash"]},
+      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "street", "city"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"], "equipment": ["flash"]},
+      "gearStrategy": {"preferredLensRoles": ["people", "wide", "low-light"]},
       "baseSettings": {
         "mode": "M",
         "focalLength": "24-35mm",
@@ -3084,21 +3073,20 @@
         "drive": "Single"
       },
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
-      "quickGuide": [
-        "Placér personen i forgrunden, mens gadelivet passerer bag ved.",
-        "Sæt Speedlite 430EX II til fyldlys, og hold personen helt stille under eksponeringen.",
-        "1/15 sekund er langsomt nok til at sløre gående mennesker, men blitzen fryser stadig ansigtet."
-      ],
-      "why": "Blitzens korte lysglimt fryser personen, selvom lukkertiden er for langsom til at fryse den forbipasserende folkemængde. Resultatet er et skarpt portræt med et levende, sløret byliv omkring. Har kameraet 2nd curtain sync slået til i menuen, lander blitzglimtet i slutningen af eksponeringen, så eventuelle bevægelsesspor trækker naturligt bagud fra personen i stedet for foran."
+      "quickGuide": ["Placér personen i forgrunden, mens gadelivet passerer bag ved.", "Sæt Speedlite 430EX II til fyldlys, og hold personen helt stille under eksponeringen.", "Tjek ansigtet for dobbelte konturer ved 1/15. Flyt personen væk fra det kraftigste lys."],
+      "why": "Gadelyset tegner spor. Blitzen kan fastholde ansigtet, men kraftigt rumlys på personen kan give dobbelte konturer."
     },
     {
       "id": "portrait-light-trails-tripod",
       "title": "Portræt foran bilernes lysspor om natten",
       "family": "portræt",
       "priority": 84,
+      "flashMode": "fill",
+      "modePolicy": "fixed",
+      "isoPolicy": "fixed",
       "subjects": ["person", "light-trails"],
-      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "street", "city"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"]},
-      "gearStrategy": {"preferredLensRoles": ["wide", "people"], "support": ["tripod", "flash"], "optional": ["flash"]},
+      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "street", "city"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"], "equipment": ["flash"]},
+      "gearStrategy": {"preferredLensRoles": ["wide", "people"], "support": ["tripod", "flash"]},
       "baseSettings": {
         "mode": "M",
         "focalLength": "24mm",
@@ -3121,9 +3109,12 @@
       "title": "Portræt foran karrusellys om aftenen",
       "family": "portræt",
       "priority": 82,
+      "flashMode": "fill",
+      "modePolicy": "fixed",
+      "isoPolicy": "fixed",
       "subjects": ["person", "carousel"],
-      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "city", "festival-site", "party"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"]},
-      "gearStrategy": {"preferredLensRoles": ["wide", "people"], "optional": ["flash"]},
+      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "city", "festival-site", "party"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "technique": ["long-exposure"], "distance": ["near", "medium"], "equipment": ["flash"]},
+      "gearStrategy": {"preferredLensRoles": ["wide", "people"]},
       "baseSettings": {
         "mode": "M",
         "focalLength": "24mm",
@@ -3136,18 +3127,21 @@
       "cameraActions": ["setManualMode", "setShutter", "setAperture", "setIso", "setOneShot"],
       "quickGuide": [
         "Placér personen tæt på kameraet med den oplyste karrusel roterende i baggrunden.",
-        "Bed personen stå helt stille; 1/4 sekund er kort nok til at holde et roligt ansigt rimeligt skarpt.",
-        "Brug gerne Speedlite 430EX II som fyldlys, hvis ansigtet drukner i karrussellens farver."
+        "Bed personen stå helt stille i mørkere forgrund. Lad blitzen lyse ansigtet. Ved 1/4 sekund kan rumlyset give dobbelte konturer.",
+        "Start med Speedlite i E-TTL. Hold kameraet stabilt og prøv kortere tid ved dobbelte konturer."
       ],
-      "why": "1/4 sekund er langt nok til, at karrussellens lys tegner farverige striber af bevægelse, men kort nok til at et menneske, der står roligt, stadig bliver genkendeligt skarpt uden blitz. Går personen efter helt skarpt ansigt hver gang, er blitzen den sikre løsning."
+      "why": "Ved 1/4 sekund tegner lysene striber. Ansigtet bliver skarpest, når blitzlyset dominerer. Tjek for et ekstra sløret omrids fra det omgivende lys."
     },
     {
       "id": "portrait-zoom-burst-background",
       "title": "Kreativt portræt med zoom burst-baggrund",
       "family": "portræt",
       "priority": 80,
+      "flashMode": "fill",
+      "modePolicy": "fixed",
+      "isoPolicy": "fixed",
       "subjects": ["person", "light-trails"],
-      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "city", "stage"], "light": ["night", "low-light", "stage-light"], "technique": ["zoom-burst"], "distance": ["medium"]},
+      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "city", "stage"], "light": ["night", "low-light", "stage-light"], "technique": ["zoom-burst"], "distance": ["medium"], "equipment": ["flash"]},
       "gearStrategy": {"preferredLensRoles": ["telephoto", "walkaround"], "support": ["tripod", "flash"]},
       "baseSettings": {
         "mode": "M",
@@ -3172,7 +3166,7 @@
       "family": "portræt",
       "priority": 83,
       "subjects": ["person"],
-      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "city"], "time": ["evening", "twilight"], "light": ["twilight", "low-light"], "distance": ["near", "medium"]},
+      "conditions": {"style": ["portrait", "single-portrait"], "movement": ["still"], "place": ["outdoor", "city"], "time": ["evening", "twilight"], "light": ["low-light"], "distance": ["near", "medium"]},
       "gearStrategy": {"preferredLensRoles": ["people", "low-light", "normal"]},
       "baseSettings": {
         "mode": "Av",
@@ -3197,7 +3191,7 @@
       "family": "portræt",
       "priority": 81,
       "subjects": ["person"],
-      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "garden", "street", "home"], "time": ["evening", "night-time"], "light": ["low-light", "night"], "distance": ["near"]},
+      "conditions": {"style": ["portrait", "single-portrait", "environmental-portrait"], "movement": ["still"], "place": ["outdoor", "garden", "street", "home"], "time": ["evening", "night-time"], "light": ["low-light", "night"], "distance": ["near"], "occasion": ["christmas"]},
       "gearStrategy": {"preferredLensRoles": ["people", "low-light"]},
       "baseSettings": {
         "mode": "Av",
@@ -3211,10 +3205,10 @@
       "cameraActions": ["setAvMode", "setAperture", "setIso", "setOneShot"],
       "quickGuide": [
         "Placér personen mindst et par meter foran lyskæderne, så de kan blive til bløde, runde lyspletter.",
-        "Brug Sigma 18-35mm helt åben ved f/1.8 — det er det eneste objektiv i kittet, der giver runde bokeh-cirkler af små lyspunkter.",
+        "Brug Sigma 18-35mm helt åben ved f/1.8. Afstand til baggrunden og blænden påvirker størrelsen af lyspletterne.",
         "Fokusér præcist på det nærmeste øje; jo mere åben blænde, jo mindre er der at være skarpt på."
       ],
-      "why": "Afstanden mellem person og lyskæder er det, der afgør, hvor store og bløde lyspletterne bliver — jo længere baggrunden er fra fokusplanet, jo tydeligere bokeh. Sigma-objektivets f/1.8 er nødvendig, fordi 70-300mm og 18-55mm ikke åbner nok til at gøre de små lyspunkter tydeligt runde."
+      "why": "Afstanden mellem person og lyskæder er det, der afgør, hvor store og bløde lyspletterne bliver — jo længere baggrunden er fra fokusplanet, jo tydeligere bokeh. Sigma ved f/1.8 er velegnet tæt på i svagt lys. Et teleobjektiv kan gøre lyspletter store, hvis der er plads og tilstrækkeligt lys."
     },
     {
       "id": "portrait-mixed-window-lamp",
@@ -3265,6 +3259,126 @@
         "Følg det nærmeste øje med AI Servo, og udløs midt i en naturlig bevægelse frem for i et stift, stillestående øjeblik."
       ],
       "why": "En helt fastfrosset candid kan virke stiv og opstillet, selvom motivet ikke aner, det bliver fotograferet. 1/160 er langsomt nok til, at kropsdele i bevægelse — et ben midt i et skridt, hår i vinden, et svingende ærme — får en let, naturlig sløring, mens AI Servo holder selve ansigtet nogenlunde skarpt. Det giver et mere levende resultat end søsterprofilen 'Candid på afstand med tele', som bevidst fryser alt."
+    },
+    {
+      "id": "family-table",
+      "title": "Familien ved bordet",
+      "family": "hverdag",
+      "priority": 125,
+      "subjects": ["family", "person"],
+      "conditions": {"occasion": ["christmas"], "place": ["home", "inside"], "light": ["indoor", "low-light", "window-light"], "distance": ["near", "medium"], "movement": ["still", "gentle-motion"], "action": ["eating", "relaxing"], "time": ["evening", "night-time", "day-time", "morning", "afternoon"]},
+      "gearStrategy": {"preferredLensRoles": ["people", "low-light"], "optional": ["flash"]},
+      "baseSettings": {"mode": "M", "focalLength": "24-35mm", "shutter": {"start": "1/160"}, "aperture": {"start": "f/2.2"}, "iso": "Auto", "focus": "One Shot på nærmeste øje", "drive": "Single"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Vend ét eller to ansigter mod en lampe. Lad julelysene stå bag dem.", "Hold øjnene i samme afstand. Tag et prøvebillede og forstør øjnene.", "Ved bevægelse vælger du Leger. Til flere rækker vælger du Gruppeportræt."],
+      "why": "1/160 er til en kort pause i samtalen. f/2.2 giver plads til lidt mere dybde end f/1.8. Bliver ISO høj, så giv ansigterne mere lys.",
+      "cameraActions": []
+    },
+    {
+      "id": "children-bounce",
+      "title": "Gaver og leg med indirekte blitz",
+      "family": "børn",
+      "priority": 120,
+      "subjects": ["child", "family", "person"],
+      "conditions": {"occasion": ["christmas"], "place": ["inside", "home"], "light": ["indoor", "low-light"], "movement": ["active-motion", "running", "gentle-motion"], "action": ["playing", "jumping", "laughing"], "equipment": ["flash"], "distance": ["near", "medium"]},
+      "gearStrategy": {"preferredLensRoles": ["people", "low-light"]},
+      "baseSettings": {"mode": "M", "focalLength": "24-35mm", "shutter": {"start": "1/200"}, "aperture": {"start": "f/3.2"}, "iso": "800", "focus": "AI Servo på barnet", "drive": "Single"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Montér 430EX II og vælg E-TTL. Drej hovedet mod en lys, neutral sidevæg tæt på.", "Følg barnet i søgeren. Vent på klarlampen før næste skud.", "Ser du dobbelte konturer, så prøv 1/250 og lad blitzen dominere lyset på barnet."],
+      "why": "Kort blitzlys hjælper på bevægelse, når det leverer det meste lys. En fjern eller mørk væg koster meget effekt.",
+      "cameraActions": [],
+      "requiredTags": ["flash"],
+      "flashMode": "bounce",
+      "isoPolicy": "fixed"
+    },
+    {
+      "id": "tree-lights",
+      "title": "Juletræ med lys i stuen",
+      "family": "hverdag",
+      "priority": 92,
+      "subjects": ["christmas-tree"],
+      "conditions": {"occasion": ["christmas"], "place": ["inside", "home"], "light": ["indoor", "low-light"], "movement": ["still"], "distance": ["medium", "near"]},
+      "gearStrategy": {"preferredLensRoles": ["wide"], "support": ["tripod"]},
+      "baseSettings": {"mode": "M", "focalLength": "18-24mm", "shutter": {"start": "1/4s"}, "aperture": {"start": "f/5.6"}, "iso": "400", "focus": "One Shot på pynten", "drive": "2 sek. selvudløser"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Stil kameraet fast, helst på stativ. Brug kun denne tid til et stille træ.", "Sluk loftlyset, behold lidt sidelys på pynten, og tag et billede.", "Prøv 1/8, hvis lysene flyder sammen. Prøv 1/2, hvis pynten er for mørk."],
+      "why": "Et fast kamera tillader lav ISO og længere tid. Personer i bevægelse bliver slørede.",
+      "cameraActions": [],
+      "requiredTags": ["christmas-tree"],
+      "isoPolicy": "fixed"
+    },
+    {
+      "id": "street-at-night",
+      "title": "Gadefoto i aftenlys",
+      "family": "hverdag",
+      "priority": 89,
+      "subjects": ["person"],
+      "conditions": {"place": ["street", "city", "outdoor"], "time": ["evening", "night-time"], "light": ["night", "low-light"], "style": ["street-photo", "candid"], "movement": ["walking", "gentle-motion"], "distance": ["medium", "near"]},
+      "gearStrategy": {"preferredLensRoles": ["low-light"]},
+      "baseSettings": {"mode": "M", "focalLength": "24-35mm", "shutter": {"start": "1/250"}, "aperture": {"start": "f/2"}, "iso": "Auto", "focus": "AI Servo på den gående", "drive": "Continuous low"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Find en lys butiksvæg og vent på en forbipasserende.", "Følg personen, mens lyset rammer ansigtet.", "Prøv 1/125 for en mere sløret bevægelse."],
+      "why": "Lyse skilte kan snyde måleren. Se efter hud og udbrændte områder før du justerer.",
+      "cameraActions": []
+    },
+    {
+      "id": "bird-perched",
+      "title": "Fugl på gren",
+      "family": "fugle",
+      "priority": 86,
+      "subjects": ["bird"],
+      "conditions": {"place": ["garden", "outdoor", "forest"], "light": ["shade", "daylight", "overcast", "low-light"], "distance": ["medium", "far"], "movement": ["still", "gentle-motion"]},
+      "gearStrategy": {"preferredLensRoles": ["birds", "telephoto"]},
+      "baseSettings": {"mode": "M", "focalLength": "200-300mm", "shutter": {"start": "1/500"}, "aperture": {"start": "f/5.6"}, "iso": "Auto", "focus": "One Shot på øjet", "drive": "Continuous low"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Støt albuerne og vælg ét punkt mellem grenene.", "Start ved 200 mm og zoom ind, når du har fundet fuglen.", "Vælg Flyver, hvis den letter."],
+      "why": "IS dæmper dine rystelser. En hurtig hovedbevægelse kan stadig ses ved 1/500.",
+      "cameraActions": []
+    },
+    {
+      "id": "food-pour",
+      "title": "Dråber og mad i bevægelse",
+      "family": "hverdag",
+      "priority": 78,
+      "subjects": ["food"],
+      "conditions": {"place": ["inside", "home"], "light": ["window-light", "indoor", "daylight"], "action": ["pouring"], "movement": ["active-motion"], "distance": ["near", "medium"]},
+      "gearStrategy": {"preferredLensRoles": ["people", "low-light"]},
+      "baseSettings": {"mode": "M", "focalLength": "35mm", "shutter": {"start": "1/800"}, "aperture": {"start": "f/2.8"}, "iso": "Auto", "focus": "One Shot på glassets kant", "drive": "High-speed continuous"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Sæt glasset ved vinduet med lyset skråt bagfra.", "Fokusér på kanten og hold afstand til glasset uændret.", "Tag en kort serie, mens væsken rammer."],
+      "why": "1/800 dæmper bevægelsen i strålen. Mindre lys kræver højere ISO.",
+      "cameraActions": [],
+      "requiredTags": ["pouring"]
+    },
+    {
+      "id": "bulb-night",
+      "title": "Et minut ved vandet",
+      "family": "nat",
+      "priority": 95,
+      "subjects": ["landscape"],
+      "conditions": {"place": ["outdoor", "water"], "light": ["night", "low-light"], "technique": ["bulb", "long-exposure"], "movement": ["still"], "distance": ["far"]},
+      "gearStrategy": {"preferredLensRoles": ["wide"], "support": ["tripod"]},
+      "baseSettings": {"mode": "Bulb", "focalLength": "18-24mm", "shutter": {"start": "60s"}, "aperture": {"start": "f/8"}, "iso": "100", "focus": "Manuel fokus på en fjern kant", "drive": "Single"},
+      "modePolicy": "fixed",
+      "quickGuide": ["Brug stativ, og test først i M ved 30 sekunder, f/8 og ISO 200.", "Passer lyset, så skift til B og ISO 100. Vælg 60 sekunder i Bulb timer.", "Kontrollér højlys. Afkort tiden, hvis lamper mister detaljer."],
+      "why": "Dobbelt tid og halv ISO giver omtrent samme lysstyrke. Vand og skyer bliver blødere.",
+      "cameraActions": [],
+      "requiredTags": ["bulb"],
+      "isoPolicy": "fixed"
+    },
+    {
+      "id": "portrait-group-outdoor",
+      "title": "Gruppeportræt udendørs",
+      "family": "portræt",
+      "priority": 82,
+      "modePolicy": "fixed",
+      "subjects": ["group", "person", "family"],
+      "conditions": {"style": ["group-portrait", "portrait"], "place": ["outdoor"], "light": ["daylight", "overcast", "shade", "bright-sun"], "movement": ["still"], "distance": ["medium", "near"]},
+      "gearStrategy": {"preferredLensRoles": ["people", "wide", "walkaround"]},
+      "baseSettings": {"mode": "Av", "focalLength": "24-35mm", "shutter": {"start": "1/250"}, "aperture": {"start": "f/5.6", "range": ["f/4","f/8"]}, "iso": "Auto", "focus": "One Shot på et ansigt i den forreste eller midterste række", "drive": "Single"},
+      "quickGuide": ["Stil rækkerne tæt og hold ansigterne fri af hinanden.", "Brug åben skygge eller jævnt lys. Prøv f/5.6 og tjek at 1/250 eller kortere vælges.", "Ved større dybde kan du prøve f/8. Forstør ansigter i begge ender og på bagerste række."],
+      "why": "En moderat vidvinkel og f/5.6 giver plads til gruppen. Den nødvendige dybdeskarphed afhænger af afstanden og opstillingen.",
+      "cameraActions": []
     }
   ]
 }

@@ -2,6 +2,10 @@
 
 Photo Assistant bruger ikke AI ved kørsel. Anbefalingerne kommer fra kontrollerede tags, scenarieprofiler, udstyrsdata og faste regler.
 
+## Kontrol af den færdige guide
+
+Se [aktuelle kilder og afvejninger](../research/README.md). `tests/eos80d.test.mjs` tjekker alle profiler, deklarerede tagpar i hver profil, overlappende objektiver, et ugyldigt ældre preset og alle tagpar gennem konfliktreglerne eller søgningen. Kontrollen omfatter rigtige kameratrin, automatisk tid eller blænde, synkronisering, fokus, lysmåling, stabilisering, knapper og fejlfinding. En kontrol af et tagpar gælder det øverste forslag, når der er et resultat. Tomme resultater og gensidigt udelukkende tags rapporteres separat. Der testes også længere sætninger med kendt forventet førstevalg.
+
 ## Fra ord til anbefaling
 
 1. Teksten bliver oversat til kendte tags som motiv, handling, lys, sted, afstand og ønsket teknik.
@@ -15,7 +19,7 @@ Photo Assistant bruger ikke AI ved kørsel. Anbefalingerne kommer fra kontroller
 
 `Vandfald` alene har ikke én universelt rigtig indstilling, fordi fotografens ønskede udtryk mangler:
 
-- `Vandfald + Lang eksponering` vælger M, 1/2 sek., f/11 og ISO 100 som startpunkt for blødt vand.
+- `Vandfald + Lang eksponering` vælger M, 1/4 sek. i svagt lys uden ND-filter, f/11 og ISO 100 som startpunkt for blødt vand.
 - `Vandfald + Frys bevægelsen` vælger Tv, 1/1000 og Auto ISO som startpunkt for tydelige vanddråber.
 - Lys, afstand og valgt effekt kan derefter flytte startpunktet inden for profilens dokumenterede interval.
 
@@ -26,7 +30,7 @@ De to effekter er gensidigt udelukkende. Når én vælges, filtrerer motoren den
 `tests/data.test.mjs` kører ved hver `npm test` og holder samtlige profiler op mod fysikken og mod det udstyr, brugeren faktisk har. Formålet er, at en tastefejl i én værdi ikke kan gemme sig i en samling, der vokser.
 
 - **Lysmængde.** Hver profils startværdier omregnes til EV100, scenens lysstyrke uafhængigt af hvilken kombination af lukkertid, blænde og ISO der er valgt: `EV100 = log2(blænde² / lukkertid) - log2(ISO / 100)`. Sunny 16 er kontrollen: f/16, 1/125 og ISO 100 giver EV 15. Resultatet sammenlignes med et interval pr. lystag. Intervallerne er brede med vilje — de skal fange fejl på flere stop, ikke diskutere en halv. Motiver, der lyser selv eller er direkte solbelyste (måne, sol, fyrværkeri, ild, lærred, lysspor, stjerner, nordlys), har deres eget interval, fordi de ikke følger omgivelsernes lys. ND-filter og light painting undtages, fordi filteret fjerner og lommelygten tilføjer et ukendt antal stop.
-- **Udstyr.** Hver angivet brændvidde skal findes på mindst ét af de fire objektiver, og den anbefalede blænde skal kunne nås inden for den brændvidde. Producenterne oplyser kun objektivets lysstyrke i hver ende, så mellemliggende brændvidder interpoleres logaritmisk og sammenlignes med en tolerance på 1/3 stop. Derudover kontrolleres, at det objektiv, appen rent faktisk vælger, kan nå profilens egen brændvidde — ellers ville guiden bede om at zoome til noget, objektivet ikke kan.
+- **Udstyr.** Hver angivet brændvidde skal findes på mindst ét af de fire objektiver, og den anbefalede blænde skal kunne nås inden for den brændvidde. Den historiske grunddatatest bruger logaritmisk interpolation og en tolerance på 1/3 stop. Den særskilte slutkontrol og selve guiden benytter den dokumenterede grænse ved fuld zoom eller den konkrete korte ende. Derudover kontrolleres, at det objektiv, appen rent faktisk vælger, kan nå profilens egen brændvidde — ellers ville guiden bede om at zoome til noget, objektivet ikke kan.
 - **Intervaller.** Startværdien skal ligge inden for profilens eget interval for lukkertid, blænde og ISO. Lukkertider skrives fra langsom til hurtig, blænde og ISO fra lav til høj; rækkefølgen normaliseres før sammenligning.
 - **Familier.** Familier skrives med små bogstaver, og ingen familie må bestå af én enkelt profil. Brugerfladen sætter selv stort begyndelsesbogstav. Det holder listen af familier på et antal, der giver mening som overskrifter.
 - **Dokumentation.** Antallet af grundscenarier i README kontrolleres mod data, så tallet ikke kan løbe fra virkeligheden.
@@ -81,7 +85,7 @@ Biografprofilerne adskiller rummets lys, lærredet og mennesker, fordi de kræve
 
 Filmtaget er ikke behandlet som en almindelig biografsal. [Det Danske Filminstitut beskriver Filmtaget](https://www.dfi.dk/cinemateket/lej-cinemateket/lej-filmtaget-op-til-800-personer) som en 1.700 m² tagterrasse i København med plads til 800 gæster og udsigt til Kongens Have. [Himmelbio](https://www.dfi.dk/cinemateket/lej-cinemateket/lej-himmelbio) er den udendørs biograf med 127 pladser og LED-skærm. Derfor har dagslys, skumring, LED-skærm, publikum og byudsigt egne profiler.
 
-[Canons low-light-vejledning](https://www.canon.com.au/get-inspired/6-low-light-photography-tips) beskriver fordelen ved RAW, stor blænde, kontrolleret lukkertid og højere ISO fremfor bevægelsesuskarphed. [EOS 80D-manualen](https://gdlp01.c-wss.com/gds/0/0300022720/01/eos_80d_instruction_manual_en.pdf) beskriver kameraets Anti-flicker shoot under den røde optagefane 4. Funktionen hjælper ved almindeligt flimrende kunstlys under søgerfotografering, men et projektor- eller LED-billede skal stadig kontrolleres for mørke bånd med et testbillede.
+[Canons low-light-vejledning](https://www.canon.com.au/get-inspired/6-low-light-photography-tips) beskriver fordelen ved RAW, stor blænde, kontrolleret lukkertid og højere ISO fremfor bevægelsesuskarphed. [EOS 80D-manualen](https://gdlp01.c-wss.com/gds/4/0300022454/01/eos80d-im-en.pdf#page=179) beskriver kameraets Anti-flicker shoot under den røde optagefane 4. Funktionen hjælper ved almindeligt flimrende kunstlys under søgerfotografering, men et projektor- eller LED-billede skal stadig kontrolleres for mørke bånd med et testbillede.
 
 ## Skov, strand, restaurant og arkitektur
 

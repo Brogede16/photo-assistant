@@ -13,7 +13,7 @@ export async function readExifFromFile(file) {
   const buffer = await file.arrayBuffer();
   const view = new DataView(buffer);
   const tiffOffset = findTiffOffset(view);
-  if (tiffOffset < 0) return {};
+  if (tiffOffset < 0 || tiffOffset + 8 > view.byteLength || !isTiffByteOrderMark(view,tiffOffset)) return {};
 
   const littleEndian = view.getUint16(tiffOffset, false) === 0x4949;
   const firstIfdOffset = view.getUint32(tiffOffset + 4, littleEndian);
@@ -42,11 +42,12 @@ function isTiffByteOrderMark(view, offset) {
 
 function findJpegExifOffset(view) {
   let offset = 2;
-  while (offset < view.byteLength) {
+  while (offset + 4 <= view.byteLength) {
     if (view.getUint8(offset) !== 0xff) return -1;
     const marker = view.getUint8(offset + 1);
     const length = view.getUint16(offset + 2);
-    if (marker === 0xe1) {
+    if (marker === 0xda || marker === 0xd9 || length < 2 || offset + 2 + length > view.byteLength) return -1;
+    if (marker === 0xe1 && length >= 8) {
       const header = readAscii(view, offset + 4, 6);
       if (header === "Exif\0\0") return offset + 10;
     }
@@ -57,10 +58,13 @@ function findJpegExifOffset(view) {
 
 function readIfd(view, tiffOffset, ifdOffset, littleEndian) {
   const result = {};
+  if (ifdOffset + 2 > view.byteLength) return {};
   const count = view.getUint16(ifdOffset, littleEndian);
+  if (ifdOffset + 2 + count * 12 > view.byteLength) return {};
   for (let i = 0; i < count; i += 1) {
     const entry = ifdOffset + 2 + i * 12;
     const tag = view.getUint16(entry, littleEndian);
+    if (!TAGS[tag] && tag !== 0x8769) continue;
     const type = view.getUint16(entry + 2, littleEndian);
     const values = view.getUint32(entry + 4, littleEndian);
     const valueOffset = entry + 8;
@@ -73,13 +77,14 @@ function readIfd(view, tiffOffset, ifdOffset, littleEndian) {
 
 function readTagValue(view, tiffOffset, valueOffset, type, count, littleEndian) {
   const actualOffset = count * typeSize(type) <= 4 ? valueOffset : tiffOffset + view.getUint32(valueOffset, littleEndian);
+  if (!count || count > 2048 || actualOffset + typeSize(type) * count > view.byteLength) return null;
   if (type === 2) return readAscii(view, actualOffset, count).replace(/\0+$/, "");
   if (type === 3) return view.getUint16(actualOffset, littleEndian);
   if (type === 4) return view.getUint32(actualOffset, littleEndian);
   if (type === 5) {
     const numerator = view.getUint32(actualOffset, littleEndian);
     const denominator = view.getUint32(actualOffset + 4, littleEndian);
-    return denominator ? numerator / denominator : numerator;
+    return denominator ? numerator / denominator : null;
   }
   return null;
 }
@@ -105,7 +110,7 @@ function formatExif(raw) {
 }
 
 function formatShutter(value) {
-  if (value >= 1) return `${round(value)}s`;
+  if (value >= 0.3) return `${round(value)}s`;
   return `1/${Math.round(1 / value)}`;
 }
 

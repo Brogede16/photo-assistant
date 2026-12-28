@@ -365,13 +365,13 @@ assert.equal("gearChecklist" in recommendation, false);
 const childClassification = classifyQuery("barn griner udenfor", taxonomy);
 const childProfile = searchProfiles("barn griner udenfor", situations.profiles, taxonomy).results[0].item;
 const childRecommendation = buildRecommendation(childProfile, equipment, { classification: childClassification });
-assert.equal(childRecommendation.settings.shutter, "1/500");
+assert.equal(childRecommendation.settings.shutter, "1/1000");
 assert.equal(childRecommendation.settings.focus, "AI Servo");
 assert.equal(childRecommendation.settings.mode, "Tv");
 assert.equal(childRecommendation.actions[0].id, "setTvMode");
 assert.equal(childRecommendation.actions[0].steps.some((step) => step.includes("Tv")), true);
 assert.equal(childRecommendation.actions.find((action) => action.id === "setFocalLength").steps.some((step) => step.includes(childRecommendation.settings.focalLength)), true);
-assert.equal(childRecommendation.actions.find((action) => action.id === "setShutter").steps.some((step) => step.includes("1/500")), true);
+assert.equal(childRecommendation.actions.find((action) => action.id === "setShutter").steps.some((step) => step.includes("1/1000")), true);
 assert.equal(childRecommendation.actions.find((action) => action.id === "setDriveMode").steps.some((step) => step.includes(childRecommendation.settings.drive)), true);
 
 const protectedAstro = buildRecommendation(astroResults.results[0].item, equipment, {
@@ -393,7 +393,7 @@ const starTrailRecommendation = buildRecommendation(starTrailSearch.results[0].i
 assert.equal(starTrailRecommendation.settings.shutter, "20s");
 assert.equal(starTrailRecommendation.settings.aperture, "f/4");
 assert.equal(starTrailRecommendation.settings.iso, "400");
-assert.equal(starTrailRecommendation.exposurePlan.total, "Ca. 60-63 min.");
+assert.equal(starTrailRecommendation.exposurePlan.total, "Ca. 66 min.");
 assert.equal(starTrailRecommendation.exposurePlan.frames, "180 billeder");
 assert.equal(starTrailRecommendation.actions.some((action) => action.id === "use80dIntervalTimer"), true);
 
@@ -612,7 +612,7 @@ const localPreset = {
   name: "Mit regnkoncert-preset",
   baseProfileId: "concert-outdoor-rain",
   tags: ["concert", "outdoor", "rain"],
-  settings: { shutter: "1/800", iso: "Auto" }
+  settings: { shutter: "1/400", iso: "Auto" }
 };
 const influencedSearch = searchProfiles("koncert udenfor regn", situations.profiles, taxonomy, [localPreset]);
 const influencedOfficial = influencedSearch.results.find((result) => result.type === "official" && result.item.id === "concert-outdoor-rain");
@@ -621,16 +621,16 @@ const influencedRecommendation = buildRecommendation(influencedOfficial.item, eq
   classification: influencedSearch.classification,
   presetInfluence: influencedOfficial.presetInfluence
 });
-assert.equal(influencedRecommendation.settings.shutter, "1/800");
+assert.equal(influencedRecommendation.settings.shutter, "1/400");
 assert.equal(influencedRecommendation.scenarioDecisions[0].includes("Mit regnkoncert-preset"), true);
 
 assert.equal(maxStarShutterSeconds(18, 1.6), 13);
-assert.equal(learning.lessons.length, 10);
+assert.equal(learning.lessons.length, 11);
 assert.equal(learning.lessons.some((lesson) => lesson.id === "modes"), true);
 const modesLesson = learning.lessons.find((lesson) => lesson.id === "modes");
 assert.deepEqual(modesLesson.explanations.map((mode) => mode.value), ["P", "Av", "Tv", "M", "Bulb"]);
 assert.equal(modesLesson.explanations.every((mode) => mode.name && mode.meaning && mode.bestFor), true);
-assert.deepEqual(new Set(situations.profiles.map((profile) => profile.baseSettings.mode)), new Set(["P", "Av", "Tv", "M"]));
+assert.deepEqual(new Set(situations.profiles.map((profile) => profile.baseSettings.mode)), new Set(["P", "Av", "Tv", "M", "Bulb"]));
 assert.equal(["setTvMode", "setProgramMode", "setBulbMode", "setAntiFlicker"].every((id) => equipment.cameras[0].procedures[id]), true);
 assert.equal(learning.lessons.every((lesson) => lesson.answers[lesson.correct]), true);
 
