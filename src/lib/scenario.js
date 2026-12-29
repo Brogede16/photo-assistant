@@ -28,7 +28,7 @@ export function triangulateScenario(baseSettings, classification, profile) {
     settings.iso = "Auto";
     settings.focus = rule.focus;
     if (rule.rank===0 || settings.drive!=="High-speed continuous") settings.drive = rule.drive;
-    decisions.push(`${match.label} vælger ${rule.mode}. ${settings.shutter} er målet.`);
+    decisions.push(`${match.label} vælger ${rule.mode}. ${settings.shutter} ${rule.mode==="Tv"?"indstilles på forhjulet":"er målet i søgeren"}.`);
   }
 
   const distance = strongestMatch(explicitMatches, "distance");

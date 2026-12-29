@@ -1,12 +1,13 @@
-# Datamodel i 0.33.1
+# Datamodel i 0.34.0
 
 ## Kilder i src/data
 
 | Fil | Formål |
 | --- | --- |
 | equipment/index.json | EOS 80D, knapper, procedurer, sensor, fire objektiver med brændvidde, lysstyrke ved begge ender, nærgrænse og IS samt 430EX II. |
-| situations/core-profiles.json | 219 profiler med stabile id’er i 25 familier. |
-| search/taxonomy.json | 246 termer med synonymer, relationer, konflikter, effekter og evt. udstyrs-id eller læringsemne. |
+| situations/core-profiles.json | 278 profiler med stabile id’er i 25 familier. |
+| search/taxonomy.json | 281 termer med synonymer, relationer, konflikter, effekter og evt. udstyrs-id eller læringsemne. |
+| situations/starter-presets.json | 16 grundopsætninger med delt vejledning og 101 situationspresets, der henviser til en guide, gemmer feltets tags og eventuelt justerer et fysisk starttal. Sourcedata linker til de fotos eller fagkilder, der forklarer anbefalingen. |
 | learn/lessons.json | Trin, valg og feedback i Lær. |
 
 ## Sådan dannes et råd
@@ -20,7 +21,7 @@
 ## Tid og lys
 
 - I M og Tv er `shutter` den valgte tid. I Av viser `shutterLabel` automatisk tid og evt. `target`. `minimum` er et forslag til menuen med Auto ISO uden blitz. P vælger både tid og blænde. B har sin egen timer.
-- `exposurePlan.perFrame` beskriver ét billede. `intervalSeconds` måles mellem to starter. 180 billeder med 20 sekunders eksponering og 22 sekunders interval tager omtrent 66 minutter. Ved flere end 99 billeder vælges antal 00, og man stopper selv. Intervaltimeren forudsætter lukket Live View.
+- `exposurePlan.perFrame` beskriver ét billede. `intervalSeconds` måles mellem to starter. 120 billeder med 25 sekunders eksponering og prøveinterval på 28 sekunder tager ca. 56 minutter. Kontrollér buffer og skrivehastighed på mindst tre skud. Ved flere end 99 billeder vælges antal 00, og man stopper selv. Intervaltimeren forudsætter lukket Live View.
 - Billedvinkel, stjernetider og intervalserier behandles hver for sig. Beregneren ændrer ingen gemte værdier.
 
 ## Lokale data og opdatering

@@ -2,15 +2,19 @@ import { shutterLabel } from "./lib/eos80d.js";
 import { readExifFromFile } from "./lib/exif.js";
 import { startAmbientField } from "./lib/ambient.js";
 import { starTimes } from "./lib/astro.js";
+import { buildStarter, suggestStarters } from "./lib/starter-presets.js";
 import { deletePreset, loadPresets, savePreset } from "./lib/presets.js";
 import { buildRecommendation, explainProblem, rankLenses } from "./lib/recommendations.js";
-import { classifyQuery, findTermById, mergeTagIds, searchProfiles, suggestNextTags } from "./lib/search.js";
+import { classifyQuery, findTermById, mergeTagIds, searchProfiles, suggestNextTags, suggestTagSwitches, termsConflict } from "./lib/search.js";
 
 const state = {
   equipment: null,
   taxonomy: null,
   profiles: [],
   lessons: [],
+  starterCatalog: null,
+  starterGroup: "family",
+  starterPreviews: new Map(),
   context: {},
   selectedResult: null,
   currentCards: new Map(),
@@ -35,16 +39,19 @@ boot();
 
 async function boot() {
   try {
-    const [equipment, taxonomy, situations, learning] = await Promise.all([
+    const [equipment, taxonomy, situations, learning, starterCatalog] = await Promise.all([
       fetchJson(new URL("./data/equipment/index.json", import.meta.url)),
       fetchJson(new URL("./data/search/taxonomy.json", import.meta.url)),
       fetchJson(new URL("./data/situations/core-profiles.json", import.meta.url)),
-      fetchJson(new URL("./data/learn/lessons.json", import.meta.url))
+      fetchJson(new URL("./data/learn/lessons.json", import.meta.url)),
+      fetchJson(new URL("./data/situations/starter-presets.json", import.meta.url))
     ]);
     state.equipment = equipment;
     state.taxonomy = taxonomy;
     state.profiles = situations.profiles;
     state.lessons = learning.lessons;
+    state.starterCatalog = starterCatalog;
+    restoreUpdateSearch();
     registerServiceWorker();
     setupWakeLock();
     render();
@@ -77,6 +84,7 @@ function render() {
     </header>
 
     <main>
+      <div id="update-note" aria-live="polite"></div>
       <section class="search-hero">
         <label for="search-input">Hvad vil du fotografere?</label>
         <input id="search-input" type="search" autocomplete="off" placeholder="Fx børn leger juleaften uden blitz" value="${escapeHtml(state.searchText)}" />
@@ -102,6 +110,7 @@ function render() {
   `;
 
   bindShellEvents();
+  renderUpdateNotice();
   renderHome();
   if (state.ambientEnabled && state.theme !== "red") stopAmbientField = startAmbientField(document.querySelector(".ambient-field"));
 }
@@ -117,21 +126,37 @@ function renderHome() {
   state.currentCards.clear();
   const content = document.querySelector("#content");
   const query = state.searchText || state.selectedTagIds.length;
-  const { classification, results } = search();
+  const { classification, results: candidates, blocker } = search();
+  const results = candidates.filter(result=>result.type==="preset" || !result.missingTags.length ||
+    (result.missingTags.every(id=>["tripod","no-tripod"].includes(id)) && result===candidates[0]));
   state.activeClassification = classification;
   setSearchVisibility(true);
   const defaults = ["family-table","children-playing-indoor","aurora-weak","concert-indoor-stage"];
   const list = query ? [...results.filter(r=>r.type==="official").slice(0,8),...results.filter(r=>r.type==="preset").slice(0,2)] : defaults.map(id => ({
     type:"official", item:state.profiles.find(p=>p.id===id)
   }));
+  const starters = query ? suggestStarters(state.starterCatalog,results,classification) : [];
+  const refinement = query && results[0]?.type==="official"
+    ? classifyRefinement(classification,results[0]) : null;
+  const activeIds = new Set(classification.matches.filter(t=>!t.implied).map(t=>t.id));
+  const pendingSwitch=state.selectedTagIds.some(id=>!activeIds.has(id) &&
+    [...activeIds].some(other=>termsConflict(state.taxonomy,id,other)));
+  const cityEvening = activeIds.has("city") && ["twilight","evening","night","night-time"].some(id=>activeIds.has(id))
+    && !classification.matches.some(t=>!t.implied && ["movement","action","technique"].includes(t.type));
   const intent = classification.matches.find(t=>t.lesson);
   const issue = classification.matches.find(t=>t.type==="problem");
   const corrected = classification.matches.filter(t=>t.corrected).map(t=>t.label);
+  const indoorChild = ["child","indoor"].every(id=>classification.matches.some(t=>t.id===id))
+    && !classification.matches.some(t=>!t.implied && ["action","movement","style","equipment"].includes(t.type));
   content.innerHTML = `
     <section class="panel">
       <div class="panel-header">
         <h2>${query ? "Dit udgangspunkt" : "Prøv en guide"}</h2>
         ${corrected.length ? `<p>Fortolket som ${corrected.join(" · ")}</p>` : ""}
+        ${cityEvening && list.length ? `<p>Står motivet stille, eller bevæger mennesker sig i billedet?</p>` : ""}
+        ${refinement ? `<p class="refinement-question">${refinement}</p>` : ""}
+        ${pendingSwitch ? '<p class="refinement-question">Teksten foreslår at skifte et valgt tag. Tryk Enter for at bekræfte.</p>' : ""}
+        ${indoorChild && list.length ? `<p>Vælg Leger eller Løber til bevægelse. Vælg Portræt, hvis barnet sidder roligt.</p>` : ""}
         ${intent ? `<button class="lesson-link" data-lesson="${intent.lesson}">Lær om ${intent.label} på 80D →</button>` : ""}
       </div>
       ${issue && ["too-dark","too-bright"].includes(issue.id) && !list.length && intent?.mode ? `<div class="advice-box"><strong>${issue.label} i ${intent.mode}</strong>
@@ -140,12 +165,17 @@ function renderHome() {
           : "Med Auto ISO uden blitz trykker du Q og vælger eksponeringsskalaen mod minus. Med fast ISO kan du prøve lavere ISO eller kortere tid."
           : `Tryk udløseren halvt ned. Drej baghjulet ét lille trin mod ${issue.id==="too-dark"?"plus":"minus"}. Tjek motivet og nulstil bagefter.`}</p></div>` : ""}
       <div class="result-list">
-        ${list.some(r=>r.type==="official") ? "" : renderEmptyResults(query,issue)}
-        ${list.map(renderResultCard).join("")}
+        ${list.some(r=>r.type==="official") ? "" : renderEmptyResults(query,issue,blocker)}
+        ${list.slice(0,2).map(renderResultCard).join("")}
+        ${starters.length ? renderStarterShortcuts(starters) : ""}
+        ${list.slice(2).map((result,index)=>renderResultCard(result,index+2)).join("")}
       </div>
     </section>
   `;
   bindResultEvents();
+  content.querySelectorAll("[data-search-starter]").forEach(button=>button.addEventListener("click",()=>{
+    openStarter(button.dataset.searchStarter,renderHome,classification);
+  }));
   content.querySelector("[data-lesson]")?.addEventListener("click",()=>{
     state.selectedLearnTopic=intent.lesson;
     document.querySelector('[data-view="learn"]').click();
@@ -172,7 +202,12 @@ function renderSelectedTags() {
 
 function renderSuggestedTags() {
   const suggestions = suggestNextTags(state.searchText, state.profiles, state.taxonomy, state.selectedTagIds, state.selectedTagIds.length>2 ? 5 : 9, state.equipment);
-  return suggestions.map((term) => `<button class="tag-chip" data-add-tags="${term.id}">${term.label}</button>`).join("");
+  const switches=suggestTagSwitches(state.searchText,state.selectedTagIds,state.profiles,state.taxonomy,state.equipment);
+  return [
+    ...suggestions.map(term=>`<button class="tag-chip" data-add-tags="${term.id}"${term.completion ? ` title="Vælg derefter ${escapeHtml(term.completion)}"` : ""}>${term.label}${term.completion ? " · ét valg mere" : ""}</button>`),
+    ...switches.map(({from,to})=>`<button class="tag-chip" data-switch-tag="${to.id}"
+      title="Erstat ${escapeHtml(from.label)} med ${escapeHtml(to.label)}">Skift til ${to.label}</button>`)
+  ].join("");
 }
 
 function renderThemeButton(theme, icon, label) {
@@ -185,8 +220,23 @@ function renderPresets() {
   updateTab("presets");
   setSearchVisibility(false);
   const content = document.querySelector("#content");
+  const {groups,presets}=state.starterCatalog;
+  for (const starter of presets) {
+    if (!state.starterPreviews.has(starter.id)) {
+      const {recommendation}=buildStarter(starter,state.profiles,state.taxonomy,state.equipment);
+      state.starterPreviews.set(starter.id,recommendation);
+    }
+  }
   content.innerHTML = `
-    <section class="panel">
+    <section class="panel starter-panel">
+      <div class="panel-header">
+        <h2>Startindstillinger til dit 80D</h2>
+        <p>${presets.length} situationer i ${groups.length} grundopsætninger. Vælg en situation og tjek første billede.</p>
+        <a class="next-step" href="#mine-presets">Gå til mine presets og EXIF</a>
+      </div>
+      ${groups.map(group=>renderStarterGroup(group,presets.filter(p=>p.group===group.id))).join("")}
+    </section>
+    <section class="panel" id="mine-presets">
       <div class="panel-header">
         <p class="section-kicker">Mine presets</p>
         <h2>Lokalt gemt på denne enhed</h2>
@@ -202,7 +252,73 @@ function renderPresets() {
     </section>
   `;
   document.querySelector("#exif-file").addEventListener("change", handleExifImport);
+  content.querySelectorAll("[data-starter]").forEach(button=>button.addEventListener("click",()=>{
+    openStarter(button.dataset.starter,renderPresets);
+  }));
   bindResultEvents();
+}
+
+function openStarter(id,back,related=null) {
+  const starter=state.starterCatalog.presets.find(item=>item.id===id);
+  state.starterGroup=starter.group;
+  const {profile,classification,recommendation}=buildStarter(starter,state.profiles,state.taxonomy,state.equipment,related);
+  state.activeClassification=classification;
+  state.currentCards.set(profile.id,recommendation);
+  openResult(profile.id,null,{starter,back});
+}
+
+function classifyRefinement(classification,result) {
+  const tags = classification.matches.filter(term=>!term.implied);
+  const ids = new Set(tags.map(t=>t.id));
+  if (ids.has("concert") && !tags.some(t=>t.type==="distance")) {
+    return "Hvor tæt er du på scenen? Tæt på kan Sigma give mere lys. På afstand kræver tele mere lys på artisten.";
+  }
+  if (ids.has("food") && !tags.some(t=>t.type==="light" || t.type==="technique")) {
+    return "Står maden ved et vindue, og vil du fotografere den ovenfra?";
+  }
+  if (result.missingTags?.some(id=>["side-light","window-light","backlight","mixed-light"].includes(id))) {
+    return "Kontrollér hvor lyset faktisk rammer motivet. Vælg Vindueslys eller Modlys, hvis du vil præcisere det.";
+  }
+  return null;
+}
+
+function renderPhotoSources(starter,profile) {
+  const ids = starter?.photoEvidence || profile.photoEvidence || [];
+  const sources=ids.map(id=>state.starterCatalog.sources?.[id]).filter(Boolean);
+  if (!sources.length) return "";
+  return `<details class="photo-sources">
+    <summary>Fotoeksempler og kilder</summary>
+    <p>En indstilling fra et billede gælder det billede. Tag et prøvefoto med dit eget lys og udstyr.</p>
+    <ul>${sources.map(s=>`<li><a href="${escapeHtml(s.url)}">${escapeHtml(s.label)}</a><br>${escapeHtml(s.finding)}</li>`).join("")}</ul>
+  </details>`;
+}
+
+function renderStarterShortcuts(starters) {
+  return `<aside class="starter-shortcuts">
+    <h3>Startpresets til dine tags</h3>
+    ${starters.map(starter=>`<button data-search-starter="${starter.id}">${escapeHtml(starter.title)}</button>`).join("")}
+  </aside>`;
+}
+
+function renderStarterGroup(group,presets) {
+  return `<details class="starter-group" ${state.starterGroup===group.id?"open":""}>
+    <summary>${escapeHtml(group.title)} <small>${presets.length}</small></summary>
+    <p class="starter-family-advice">${escapeHtml(group.advice)}</p>
+    <div class="starter-list">
+      ${presets.map(starter=>{
+        const rec=state.starterPreviews.get(starter.id);
+        const s=rec.settings;
+        const values=[s.mode,shutterLabel(s),s.aperture==="Auto"?"Blænde Auto":s.aperture,`ISO ${s.iso}`];
+        return `<article class="starter-card">
+          <h3>${escapeHtml(starter.title)}</h3>
+          <p>${escapeHtml(starter.when)}</p>
+          <div class="starter-values">${values.map(value=>`<span>${escapeHtml(value)}</span>`).join("")}</div>
+          <p class="starter-lens">${escapeHtml(rec.lens.brand+" "+rec.lens.model+" · "+s.focalLength)}</p>
+          <button data-starter="${starter.id}" aria-label="Åbn guide til ${escapeHtml(starter.title)}">Åbn guide</button>
+        </article>`;
+      }).join("")}
+    </div>
+  </details>`;
 }
 
 function renderLearn() {
@@ -449,11 +565,12 @@ function renderResultCard(result, index) {
           ${recommendation.presetUsed ? `<p class="badge">Dit preset påvirker guiden</p>` : ""}
           <h3>${result.item.title}</h3>
         </div>
-        <button data-open-result="${result.item.id}">Åbn</button>
+        <button data-open-result="${result.item.id}">${recommendation.assessment?.blocked ? "Se muligheder" : "Åbn"}</button>
       </div>
       ${result.item.warning ? `<p class="warning">${result.item.warning}</p>` : ""}
       ${result.matched?.length ? `<p class="matches">${result.matched.join(" · ")}${result.missing.length ? `<br>Uden direkte match på ${result.missing.join(", ")}` : ""}</p>` : ""}
-      <button class="lens-choice" data-explain-lens="${result.item.id}">${recommendation.lens.brand} ${recommendation.lens.model}</button>
+      ${index===0 || recommendation.assessment?.blocked ? renderFieldCheck(recommendation.assessment,false) : ""}
+      ${recommendation.assessment?.blocked ? "" : `<button class="lens-choice" data-explain-lens="${result.item.id}">${recommendation.lens.brand} ${recommendation.lens.model}</button>
       <div class="settings-strip" aria-label="Kameraindstillinger">
         ${renderSettingPill("mode", recommendation.settings.mode, result.item.id)}
         ${renderSettingPill("shutter", shutterLabel(recommendation.settings), result.item.id)}
@@ -465,7 +582,7 @@ function renderResultCard(result, index) {
       ${index===0 ? `<p class="first-step">${recommendation.controls[0]} ${recommendation.flash ? recommendation.settings.flash : ""}</p>
         ${problems.map(t=>`<p class="issue-hint"><strong>${t.label}</strong> · ${explainProblem(t.id,recommendation).advice[0]}</p>`).join("")}
         <button class="next-step" data-open-result="${result.item.id}" data-trouble="too-dark">For mørkt? Se næste trin →</button>` : ""}
-      ${recommendation.exposurePlan ? `<p class="exposure-summary">${recommendation.exposurePlan.perFrame} pr. billede · ${recommendation.exposurePlan.total} samlet</p>` : ""}
+      ${recommendation.exposurePlan ? `<p class="exposure-summary">${recommendation.exposurePlan.perFrame} pr. billede · ${recommendation.exposurePlan.total} samlet</p>` : ""}`}
     </article>
   `;
 }
@@ -518,14 +635,22 @@ function renderSettingPill(key, value, profileId) {
   return `<button class="setting-pill" data-explain-setting="${key}" data-setting-value="${escapeHtml(value)}" data-profile-id="${profileId}">${escapeHtml(display)}</button>`;
 }
 
-function renderEmptyResults(query,issue) {
-  const hints = issue ? ["family","christmas","child","concert","stars","food"] : [];
+function renderEmptyResults(query,issue,blocker) {
   const matches = state.activeClassification.matches.filter(m=>!m.implied);
-  const fixes = matches.filter(t=>search("",matches.filter(m=>m!==t).map(m=>m.id)).results.some(r=>r.type==="official")).slice(0,4);
+  const missingSubject = matches.some(t=>t.lensId) && matches.every(t=>t.lensId || ["problem","intent"].includes(t.type));
+  const hints = issue || missingSubject ? ["family","christmas","child","concert","stars","food","travel"] : [];
+  const fixes = blocker?.endsWith("-conflict") ? [] : matches.filter(t=>search("",matches.filter(m=>m!==t).map(m=>m.id)).results.some(r=>r.type==="official")).slice(0,4);
   return `
     <article class="empty-state">
-      <h3>${issue ? `${issue.label} · vælg motiv og lys` : "Ingen sikker kombination"}</h3>
-      <p>${state.activeClassification.conflictingPlace ? "Vælg enten et sted inde eller ude." : issue ? "Vælg situationen, så du får trin til dit program og objektiv." : "Prøv at fjerne ét tag, eller vælg motivet først. Vi viser kun guider, der kan bruges med det valgte udstyr."}</p>
+      <h3>${issue ? `${issue.label} · vælg motiv og lys` : missingSubject ? "Hvad vil du fotografere med objektivet?" : state.activeClassification.pending && !matches.length ? "Skriv ordet færdigt eller vælg et tag" : "Ingen sikker kombination"}</h3>
+      <p>${blocker==="no-flash-conflict" ? "Søgningen beder både om blitz og om at undvære den. Fjern den modstridende tekst eller det valgte tag. Trådløs blitz, HSS og andet gardin kræver blitz." :
+      blocker==="no-tripod-conflict" ? "Vælg enten stativ eller håndholdt. Fjern den anden betingelse." :
+      blocker==="no-nd-conflict" ? "Vælg om du har ND-filter med, og fjern den anden betingelse." :
+      blocker==="tag-conflict" ? "De valgte betingelser peger på forskellige situationer. Fjern et tag, eller præcisér motivet." :
+      blocker==="flash" ? "Den valgte konfiguration har ingen blitz. Vælg Uden blitz, eller tilføj blitz, når du har den med." :
+      blocker==="flash-subject" ? "Vælg hvad du vil fotografere med blitz, fx børn, gruppe eller et produkt." :
+      blocker==="lens" ? "Det valgte objektiv findes ikke i den aktuelle udstyrsliste. Fjern objektivtagget for at se brugbare alternativer." :
+      state.activeClassification.conflictingPlace ? "Vælg enten et sted inde eller ude." : issue || missingSubject ? "Vælg situationen, så du får trin til dit program og objektiv." : document.querySelector("[data-add-tags]") ? "Vælg et af de foreslåede tags for at gøre kombinationen færdig." : "Prøv at fjerne ét tag, eller vælg motivet først. Vi viser kun guider, der kan bruges med det valgte udstyr."}</p>
       <div class="repair">
         ${hints.map(id=>`<button data-repair="${id}">${findTermById(state.taxonomy,id).label}</button>`).join("")}
         ${fixes.map(t=>`<button data-relax="${t.id}">Prøv uden ${t.label}</button>`).join("")}
@@ -534,20 +659,26 @@ function renderEmptyResults(query,issue) {
   `;
 }
 
-function openResult(profileId,problem) {
+function openResult(profileId,problem,{starter=null,back=renderHome}={}) {
   const profile = state.profiles.find(item=>item.id===profileId);
   const recommendation = state.currentCards.get(profileId);
   state.selectedResult=profileId;
   setSearchVisibility(false);
   const settings = recommendation.settings;
+  if (recommendation.assessment?.blocked) {
+    renderConditionalGuide(profile,recommendation.assessment,back);
+    return;
+  }
   const symptoms = [["too-dark","For mørkt"],["noise","Grynet"],["blurry","Uskarpt"],["too-bright","For lyst"],["wrong-colors","Gule farver"],["missed-focus","Forkert fokus"],["flicker","Striber"]];
   const content = document.querySelector("#content");
   content.innerHTML = `
     <section class="panel detail-panel">
       <button class="text-button" data-action="back-home">Tilbage</button>
       <p class="section-kicker">${formatFamily(profile.family)}</p>
-      <h2>${profile.title}</h2>
+      <h2>${escapeHtml(starter?.title || profile.title)}</h2>
+      ${starter ? `<p class="starter-intro">${escapeHtml(starter.tip)}</p>` : ""}
       ${profile.warning ? `<p class="warning">${profile.warning}</p>` : ""}
+      ${renderFieldCheck(recommendation.assessment,false)}
       <p class="hero-setting">${recommendation.lens.brand} ${recommendation.lens.model}</p>
       <div class="settings-strip large">
         ${renderSettingPill("mode", recommendation.settings.mode, profile.id)}
@@ -563,6 +694,11 @@ function openResult(profileId,problem) {
         <ol>${recommendation.controls.map(step=>`<li>${step}</li>`).join("")}</ol>
         <p>${settings.focus} · ${settings.area} · ${settings.flash}</p>
       </section>
+      ${recommendation.lightExample ? `<details class="light-example">
+        <summary>Hvor meget lys kræver det?</summary>
+        <p>${escapeHtml(recommendation.lightExample)}</p>
+        ${recommendation.assessment ? `<ul>${recommendation.assessment.steps.map(step=>`<li>${escapeHtml(step)}</li>`).join("")}</ul>` : ""}
+      </details>` : ""}
       <section class="troubleshooting">
         <h3>Efter første billede</h3>
         <div class="repair">${symptoms.map(([id,label])=>`<button data-problem="${id}" aria-pressed="false">${label}</button>`).join("")}</div>
@@ -581,12 +717,14 @@ function openResult(profileId,problem) {
       <ol>${recommendation.quickGuide.map((step) => `<li>${step}</li>`).join("")}</ol>
       ${recommendation.adapted ? "" : renderFieldGuide(profile)}
       ${recommendation.notes.map(note=>`<p>${note}</p>`).join("")}
+      ${recommendation.technique ? `<details class="context-technique"><summary>Teknik til situationen</summary><p>${escapeHtml(recommendation.technique)}</p></details>` : ""}
       <details><summary>Kamerafakta og kilder</summary>
         <p>Værdierne er forslag til et prøvebillede. Lyset måles af kameraet. Kilder åbner online.</p>
-        <p><a href="https://gdlp01.c-wss.com/gds/4/0300022454/01/eos80d-im-en.pdf#page=${profile.exposurePlan?.intervalSeconds?223:settings.mode==="Bulb"?204:settings.mode==="Av"?153:settings.mode==="M"?197:190}">Canon EOS 80D · instruktionsbog</a></p>
+        <p><a href="https://gdlp01.c-wss.com/gds/0/0300022720/01/EOS_80D_Instruction_Manual_EN.pdf#page=${profile.exposurePlan?.intervalSeconds?223:settings.mode==="Bulb"?204:settings.mode==="Av"?153:settings.mode==="M"?197:190}">Canon EOS 80D · instruktionsbog</a></p>
         ${recommendation.flash ? '<a href="https://downloads.canon.com/cpr/software/camera/Speedlite-430EXII.pdf#page=19">430EX II · indirekte blitz</a>' : ""}
         ${profile.warning ? '<a href="https://science.nasa.gov/eclipses/safety/">NASA · solfilter og sikkerhed</a>' : ""}
       </details>
+      ${renderPhotoSources(starter,profile)}
       <h3>Vis mig præcis hvordan</h3>
       <div class="guide-list">
         ${recommendation.actions
@@ -598,7 +736,7 @@ function openResult(profileId,problem) {
     </section>
   `;
   document.querySelector('[data-action="back-home"]').addEventListener("click", () => {
-    renderHome();
+    back();
     window.scrollTo(0,0);
   });
   const showProblem = id => {
@@ -618,7 +756,7 @@ function openResult(profileId,problem) {
   window.scrollTo(0,0);
   if(problem) document.querySelector(".troubleshooting").scrollIntoView();
   document.querySelector("[data-save-official]").addEventListener("click", () => {
-    const name = prompt("Navn til dit preset", `${profile.title} - mit preset`);
+    const name = prompt("Navn til dit preset", starter?.title || `${profile.title} - mit preset`);
     if (!name) return;
     savePreset({
       name,
@@ -633,6 +771,38 @@ function openResult(profileId,problem) {
   });
   bindResultEvents();
   bindAstroTool(profile.id);
+}
+
+function renderConditionalGuide(profile,assessment,back) {
+  const content=document.querySelector("#content");
+  content.innerHTML=`<section class="panel detail-panel">
+    <button class="text-button" data-action="back-home">Tilbage</button>
+    <h2>${escapeHtml(profile.title)}</h2>
+    ${renderFieldCheck(assessment,true)}
+    <div class="repair">${(assessment.alternatives || []).map(id=>{
+      const term=findTermById(state.taxonomy,id);
+      return `<button data-change-condition="${id}">${escapeHtml(term.label)}</button>`;
+    }).join("")}</div>
+  </section>`;
+  content.querySelector("[data-action=back-home]").addEventListener("click",back);
+  content.querySelectorAll("[data-change-condition]").forEach(button=>button.addEventListener("click",()=>{
+    const active=state.activeClassification.matches.filter(term=>!term.implied).map(term=>term.id);
+    state.selectedTagIds=mergeTagIds(state.taxonomy,active,[button.dataset.changeCondition]);
+    state.searchText="";
+    updateTab("home");
+    render();
+    window.scrollTo(0,0);
+  }));
+  window.scrollTo(0,0);
+}
+
+function renderFieldCheck(assessment,details) {
+  if (!assessment) return "";
+  return `<div class="field-check ${assessment.blocked ? "field-check-blocked" : ""}" data-field-check>
+    <strong>${escapeHtml(assessment.title)}</strong>
+    <p>${escapeHtml(details || assessment.blocked ? assessment.detail : assessment.steps[0])}</p>
+    ${details ? `<ul>${assessment.steps.map(step=>`<li>${escapeHtml(step)}</li>`).join("")}</ul>` : ""}
+  </div>`;
 }
 
 function renderAstroShutterTool(profile, recommendation) {
@@ -733,12 +903,17 @@ function renderFieldGuide(profile) {
   `;
 }
 
-function bindShellEvents() {
-  document.querySelectorAll("[data-add-tags]").forEach((button) => {
-    button.addEventListener("click", () => {
-      addTags(button.dataset.addTags.split(","));
-    });
+function bindAvailableTags() {
+  document.querySelectorAll("[data-add-tags]").forEach(button=>{
+    button.onclick=()=>addTags(button.dataset.addTags.split(","));
   });
+  document.querySelectorAll("[data-switch-tag]").forEach(button=>{
+    button.onclick=()=>addTags([button.dataset.switchTag]);
+  });
+}
+
+function bindShellEvents() {
+  bindAvailableTags();
 
   document.querySelectorAll("[data-remove-tag]").forEach((button) => {
     button.addEventListener("click", () => removeTag(button.dataset.removeTag));
@@ -832,9 +1007,10 @@ function addTags(ids) {
 }
 
 function commitQuery() {
-  const explicit = classifyQuery(state.searchText,state.taxonomy).matches.filter(t=>!t.implied);
-  if (!explicit.length) return;
-  state.selectedTagIds = mergeTagIds(state.taxonomy,state.selectedTagIds,explicit.map(t=>t.id));
+  const candidate = classifyQuery(state.searchText,state.taxonomy,state.selectedTagIds);
+  const explicit = candidate.matches.filter(t=>!t.implied);
+  if (!explicit.length || candidate.conflictingPlace || candidate.conflict) return;
+  state.selectedTagIds = mergeTagIds(state.taxonomy,[],explicit.map(t=>t.id));
   state.searchText = "";
   document.querySelector("#search-input").value="";
 }
@@ -854,9 +1030,7 @@ function clearTags() {
 function refreshSearchComposer() {
   document.querySelector(".selected-tags").innerHTML = renderSelectedTags();
   document.querySelector(".suggestion-block .quick-actions").innerHTML = renderSuggestedTags();
-  document.querySelectorAll("[data-add-tags]").forEach((button) => {
-    button.addEventListener("click", () => addTags(button.dataset.addTags.split(",")));
-  });
+  bindAvailableTags();
   document.querySelectorAll("[data-remove-tag]").forEach((button) => {
     button.addEventListener("click", () => removeTag(button.dataset.removeTag));
   });
@@ -1186,6 +1360,7 @@ async function handleExifImport(event) {
 function labelProcedure(key) {
   const labels = {
     setMinimum: "Minimumstid med Auto ISO",
+    setAeb: "Indstil eksponeringsserie (AEB)",
     setCompensation: "Justér lysstyrken",
     setImage: "Lysmåling, RAW og hvidbalance",
     setArea: "Vælg AF-område i søgeren",
@@ -1221,9 +1396,60 @@ async function fetchJson(path) {
   return response.json();
 }
 
-function registerServiceWorker() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url), {updateViaCache:"none"})
-      .catch(()=>{ document.querySelector("main")?.insertAdjacentHTML("afterbegin","<p>Offlinekopien kunne ikke gemmes. Prøv at genindlæse med net.</p>"); });
+let waitingUpdate = null;
+let updateError = false;
+let applyingUpdate = false;
+
+function renderUpdateNotice() {
+  const notice = document.querySelector("#update-note");
+  if (!notice) return;
+  if (updateError) {
+    notice.textContent = "Offlinekopien kunne ikke gemmes. Prøv at genindlæse med net.";
+    return;
   }
+  notice.innerHTML = waitingUpdate ? `<div class="update-banner"><p>En ny version er klar.</p>
+    <button data-update-app>${applyingUpdate ? "Opdaterer …" : "Opdatér Fotohjælper"}</button></div>` : "";
+  const button=notice.querySelector("[data-update-app]");
+  if (!button) return;
+  button.disabled=applyingUpdate;
+  button.addEventListener("click",()=>{
+    if (!waitingUpdate || applyingUpdate) return;
+    applyingUpdate=true;
+    renderUpdateNotice();
+    try {
+      sessionStorage.setItem("photoAssistant.updateSearch",JSON.stringify({
+        text:state.searchText, tags:state.selectedTagIds
+      }));
+    } catch { /* Presets are stored independently. */ }
+    waitingUpdate.postMessage({type:"activate-photo-update"});
+  });
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if (applyingUpdate) window.location.reload();
+  });
+  navigator.serviceWorker.register(new URL("../service-worker.js",import.meta.url),{updateViaCache:"none"})
+    .then(reg=>{
+      const ready = () => {
+        if (!navigator.serviceWorker.controller || !reg.waiting) return;
+        waitingUpdate=reg.waiting;
+        renderUpdateNotice();
+      };
+      ready();
+      reg.addEventListener("updatefound",()=>reg.installing?.addEventListener("statechange",ready));
+    })
+    .catch(()=>{updateError=true;renderUpdateNotice();});
+}
+
+function restoreUpdateSearch() {
+  try {
+    const key="photoAssistant.updateSearch";
+    const saved=JSON.parse(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+    if (!saved || !Array.isArray(saved.tags)) return;
+    state.selectedTagIds=mergeTagIds(state.taxonomy,[],saved.tags);
+    state.searchText=typeof saved.text==="string"?saved.text:"";
+  } catch { /* No pending search to restore. */ }
 }

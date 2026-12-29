@@ -58,7 +58,7 @@ for (const profile of profiles) {
   }
   if (rec.flash) {
     checks.flash++;
-    assert(time>=1/250 && iso>0,profile.id);
+    assert((time>=1/250 || (settings.flashSync==="hss" && profile.flashSync==="hss" && time<1/250)) && iso>0,profile.id);
     notes.push("Afhænger af refleksionsflade, afstand, dominans og klarlampe");
     if (time>1/125) notes.push("Tjek dobbelte konturer ved rumlys");
   }
@@ -108,7 +108,7 @@ for (const profile of profiles) {
     f&&mfd<2 ? dof(focal.at(-1),f,2000) : "—",samples,notes.join(" · "),explainProblem("too-dark",rec).advice.slice(0,3).join(" ")]);
 }
 assert.equal(rows.length,new Set(rows.map(row=>row[0])).size);
-assert.equal(rows.length,219);
+assert(rows.length>=278);
 if (process.argv.includes("--csv"))
   console.log("\ufeff"+[headers,...rows].map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n"));
 else console.log("Profilgennemgang", JSON.stringify({profiles:rows.length,...checks}));

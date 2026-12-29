@@ -1,13 +1,13 @@
 {
   "name": "photo-assistant",
-  "version": "0.33.1",
+  "version": "0.34.1",
   "private": true,
   "type": "module",
   "description": "Dansk, offline-first PWA til konkrete fotoanbefalinger for Canon EOS 80D og brugerens udstyr.",
   "scripts": {
     "serve": "python3 -m http.server 8186 --bind 127.0.0.1",
-    "test": "node --check service-worker.js && node --check src/main.js && node --check src/lib/ambient.js && node tests/search.test.mjs && node tests/data.test.mjs && node tests/eos80d.test.mjs && node tests/field-audit.mjs && node tests/profile-audit.mjs",
-    "check": "node --check service-worker.js && node --check src/main.js && node --check src/lib/ambient.js && node tests/search.test.mjs && node tests/data.test.mjs && node tests/eos80d.test.mjs && node tests/field-audit.mjs && node tests/profile-audit.mjs"
+    "test": "node --check service-worker.js && node --check src/main.js && node --check src/lib/ambient.js && node tests/search.test.mjs && node tests/data.test.mjs && node tests/eos80d.test.mjs && node tests/field-audit.mjs && node tests/profile-audit.mjs && node tests/candidate-0332.mjs && node tests/candidate-0333.mjs && node tests/candidate-0340.mjs --holdout && node tests/candidate-0341.mjs",
+    "check": "node --check service-worker.js && node --check src/main.js && node --check src/lib/ambient.js && node tests/search.test.mjs && node tests/data.test.mjs && node tests/eos80d.test.mjs && node tests/field-audit.mjs && node tests/profile-audit.mjs && node tests/candidate-0332.mjs && node tests/candidate-0333.mjs && node tests/candidate-0340.mjs --holdout && node tests/candidate-0341.mjs"
   },
   "keywords": [
     "photography",

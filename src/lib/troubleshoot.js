@@ -25,7 +25,12 @@ export function explainProblem(id,{settings:s,profile,lens,flash}) {
   const addLight = openSky ? "Prøv et mørkere sted og skærm objektivet mod gadelys." :
     "Giv motivet mere lys fra siden. Vent med at sænke ISO, til du har nok lys.";
   const manualDark = lunar ? "Forstør månen. Hvis måneskiven er for mørk, prøv ét trin længere tid og tjek de lyseste områder. Er kun landskabet mørkt, prøv i skumring eller tag en separat eksponering af det." : iso < 16000 ? `Tryk ISO og drej forhjulet fra ${s.iso} til ${ISO.find(n=>n>=iso*2) || 16000}. Behold ${s.shutter} og ${s.aperture}.` : "ISO er allerede på det normale maksimum.";
-  const dark = flash ? [
+  const manualFlash = profile.flashMode==="manual-direct";
+  const dark = manualFlash ? [
+    "Kontrollér at 430EX II står på M, og at den faktisk udløste. Vent på klarlampen.",
+    "Flyt blitzen tættere på først, så pulsen kan forblive kort. Prøv lidt højere effekt, hvis lyset stadig er for svagt, og kontrollér at dråben er skarp.",
+    "Hold rummet mørkt, så rumlyset ikke tegner et ekstra slør."
+  ] : flash ? [
     "Mørkt ansigt? Vent på klarlampen, og tjek blitzens bekræftelseslampe efter skuddet. Når blitzen har rækkevidde, kan du prøve +1/3 i blitzkompensation med SET, + og SET på 430EX II.",
     profile.flashMode==="bounce" ? "Mangler blitzen rækkevidde? Brug en nær, hvid væg. Prøv at hæve ISO ét trin og tjek igen, hvis refleksionen stadig er svag." : "Gå tættere på, hvis blitzen er ved sin rækkevidde.",
     `Kun baggrunden mørk? Prøv ISO ${iso} → ${Math.min(16000,iso*2)}. Stærkere rumlys kan give dobbelte konturer.`
@@ -39,7 +44,9 @@ export function explainProblem(id,{settings:s,profile,lens,flash}) {
     groupLight || open || "Er blænden helt åben, så tilfør lys på motivet.",
     autoISO ? ceiling : iso<16000 ? `Tryk ISO og prøv ${s.iso} → ${ISO.find(n=>n>=iso*2) || 16000}.` : "Tilfør lys. ISO er allerede ved 16000."
   ];
-  const bright = flash ? ["Prøv −1/3 på 430EX II med SET og +/−. Tjek især huden.", "Hvis rummet alene er for lyst, så sænk ISO. Hold normal synk på højst 1/250."] :
+  const bright = manualFlash
+    ? ["Sænk den manuelle effekt eller flyt blitzen lidt længere væk. Kontrollér dråbens højlys og fokus."]
+    : flash ? ["Prøv −1/3 på 430EX II med SET og +/−. Tjek især huden.", "Hvis rummet alene er for lyst, så sænk ISO. Hold normal synk på højst 1/250."] :
     manual && !autoISO ? [
       iso>100 ? `Sænk ISO fra ${iso} til ${ISO.filter(n=>n<=iso/2).at(-1)||100}.` :
         s.mode==="Bulb" ? "Halvér tiden i Bulb timer. Ved 30 sekunder kan du bruge M." :
@@ -50,7 +57,8 @@ export function explainProblem(id,{settings:s,profile,lens,flash}) {
     lunar ? "Brug kortere tid, hvis månen bliver sløret. Prøv et centralt AF-punkt på månekanten, eller forstør den i Live View og fokusér manuelt." :
     profile.subjects.includes("star-trails") ? "Stjernespor er tilsigtet her. Vælg Stjerner til punktformede stjerner." :
     `Ved bevægelsesspor kan du prøve ${s.shutter} → ${faster}. Det koster omtrent ét trin lys.`] :
-    [flash ? "Se efter et ekstra, svagt ansigt fra rumlyset. Prøv 1/250 med normal synk og vent på klarlampen." :
+    [manualFlash ? "Hvis dråben er sløret, dæmp rumlyset, sænk blitzeffekten og flyt blitzen tættere på. Kontrollér også det manuelle fokus i faldplanet." :
+      flash ? "Se efter et ekstra, svagt ansigt fra rumlyset. Prøv 1/250 med normal synk og vent på klarlampen." :
       `Kun motivet sløret? ${manual && !autoISO || s.mode==="Bulb" ? "Brug en kortere tid, hvis sløret er utilsigtet." :
       `Prøv ${s.mode==="M"?"M":"Tv"} ved ${speed>=0?faster:"1/500"} med Auto ISO. Følg med AI Servo i søgeren.`}`,
       `Hele billedet rystet? Støt albuerne eller brug stativ. ${s.stabilization}.`,
@@ -60,7 +68,9 @@ export function explainProblem(id,{settings:s,profile,lens,flash}) {
     "too-bright":["For lyst",bright],
     blurry:["Uskarpt",sharp],
     noise:["Grynet",[
-      !flash && (groupLight || open) || (flash ? "Brug en tættere refleksionsflade, så blitzen kan levere mere lys." : addLight),
+      !flash && (groupLight || open) || (flash ? profile.flashMode==="bounce"
+        ? "Brug en tættere refleksionsflade, så blitzen kan levere mere lys."
+        : "Prøv at flytte blitzen tættere på motivet, og tag et nyt prøvebillede." : addLight),
       motion ? `Behold ${s.target || s.shutter} ved bevægelse. For lav ISO og lysning bagefter kan gøre skyggerne grynede.` :
         openSky ? "Tag flere ens RAW-billeder og kombinér dem senere med korrekt justering af stjernerne." :
         "På et stille motiv kan mere tid på stativ give flere detaljer i skyggerne. Halvér først ISO, når du har fordoblet tiden eller fået mere lys.",

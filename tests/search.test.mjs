@@ -390,11 +390,11 @@ assert.equal(starTrailSearch.results[0].item.id, "star-trails-sequence");
 const starTrailRecommendation = buildRecommendation(starTrailSearch.results[0].item, equipment, {
   classification: starTrailSearch.classification
 });
-assert.equal(starTrailRecommendation.settings.shutter, "20s");
-assert.equal(starTrailRecommendation.settings.aperture, "f/4");
-assert.equal(starTrailRecommendation.settings.iso, "400");
-assert.equal(starTrailRecommendation.exposurePlan.total, "Ca. 66 min.");
-assert.equal(starTrailRecommendation.exposurePlan.frames, "180 billeder");
+assert.equal(starTrailRecommendation.settings.shutter, "25s");
+assert.equal(starTrailRecommendation.settings.aperture, "f/2.8");
+assert.equal(starTrailRecommendation.settings.iso, "800");
+assert.equal(starTrailRecommendation.exposurePlan.total, "ca. 56 min.");
+assert.equal(starTrailRecommendation.exposurePlan.frames, "ca. 120 billeder");
 assert.equal(starTrailRecommendation.actions.some((action) => action.id === "use80dIntervalTimer"), true);
 
 const nightLandscape = searchProfiles("natlandskab lang eksponering", situations.profiles, taxonomy);

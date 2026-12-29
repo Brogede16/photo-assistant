@@ -1,4 +1,4 @@
-# Fotohjælper · Photo Assistant 0.33.1
+# Fotohjælper · Photo Assistant 0.34.1
 
 Prøv **Juleaften → Barn → Leger → Uden blitz**. Tryk på et tal for at se, hvad det styrer. Åbn guiden for at se knapperne på 80D. Vælg **For mørkt**, **Grynet** eller et af de andre problemer efter prøvebilledet. Tilføj **Løber** eller **Blitz** for at ændre situationen.
 
@@ -29,7 +29,7 @@ Projektet er bevidst bygget uden AI-afhængighed og uden direkte Canon API/SDK-k
 - Søgning på tværs af motiver, lys, bevægelse, afstand, problemer, teknikker og udstyr.
 - Ét levende tagsystem for motiv, handling, afstand, sted, vejr, tidspunkt, lys og stil.
 - Scenariemotoren vælger mellem Canon-programmerne P, Av, Tv, M og Bulb ud fra den ønskede kontrol.
-- 219 grundscenarier fordelt på 25 familier, blandt andet standardportrætter, baggrundstyper, biler, strand, vand, børn, indendørs hverdag, natur, biograf, arkitektur, festival, panorering og lysspor. Antallet holdes i sync med data af `tests/data.test.mjs`.
+- 288 grundscenarier fordelt på 25 familier, blandt andet standardportrætter, baggrundstyper, biler, strand, vand, børn, indendørs hverdag, natur, biograf, arkitektur, festival, panorering og lysspor. Antallet holdes i sync med data af `tests/data.test.mjs`.
 - Vandfald med blødt vand skelner mellem svagt lys uden ND-filter og dagslys med ND-filter.
 - Natklub og børn indendørs er justeret til realistiske available-light-indstillinger på EOS 80D.
 - Gruppeportræt indendørs skelner mellem vindueslys/rumlys og bounce Speedlite.
@@ -42,6 +42,7 @@ Projektet er bevidst bygget uden AI-afhængighed og uden direkte Canon API/SDK-k
 - Lange astroserier bruger EOS 80D's indbyggede intervaltimer og advarer mod Long exposure noise reduction i serier.
 - Objektivvalg kan forklares med et konkret alternativ fra brugerens kit.
 - Lange aften- og Astro-forløb med lukkertid pr. billede, samlet optagetid, startvindue og Bulb-alternativ.
+- Presets viser 101 brugssituationer i 16 grundopsætninger. Søgningen viser relevante startpresets med de samme tags.
 - Lokale presets kan bruges som gennemsigtigt udgangspunkt for matchende guides.
 - Billedimport til lokal EXIF-læsning og "gem som mit preset".
 - Egne presets markeres tydeligt som `MIT PRESET`.
@@ -89,3 +90,6 @@ python3 tests/browser.py ../baseline
 - [Kamerafakta, kilder og egne anbefalinger](research/README.md)
 
 - [Faglig krydskontrol og før/efter](docs/FAGLIG_AUDIT.md)
+
+- [Ændringer og fotokilder i 0.34.1](docs/KANDIDAT-0341.md)
+- [Tidligere kildearbejde og review i 0.34.0](docs/KANDIDAT-0340.md)

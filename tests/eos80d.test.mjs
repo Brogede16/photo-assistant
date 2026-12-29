@@ -101,7 +101,7 @@ function validate(rec) {
   if (s.mode==="P") assert.equal(s.shutter,"Auto",message);
   if (s.mode==="Bulb") assert.equal(actions[0].id,"setBulbMode");
   if (rec.flash) {
-    assert(s.mode==="M" && s.iso!=="Auto" && speedIndex(s.shutter)>=speedIndex("1/250"),message);
+    assert(s.mode==="M" && s.iso!=="Auto" && (speedIndex(s.shutter)>=speedIndex("1/250") || (s.flashSync==="hss" && rec.profile.flashSync==="hss" && speedIndex(s.shutter)>=0)),message);
     assert(actions.some(a=>a.id==="setFlash"));
   }
   if (!lens.stabilization) assert(!actions.some(a=>a.id==="setIS"),message);

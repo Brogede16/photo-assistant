@@ -1,0 +1,353 @@
+[
+  [
+    "Børn indendørs inden",
+    [
+      "child-portrait-still",
+      "children-playing-indoor"
+    ],
+    {
+      "lens": "sigma",
+      "noFlash": true
+    }
+  ],
+  [
+    "Børn indendørs i bevægelse uden at bruge min Speedlite",
+    [
+      "children-playing-indoor"
+    ],
+    {
+      "mode": "M",
+      "time": "1/250",
+      "aperture": "f/1.8",
+      "noFlash": true
+    }
+  ],
+  [
+    "Børn udenfor indendørs",
+    [],
+    {}
+  ],
+  [
+    "Mennesker i bevægelse i et dunkelt rum",
+    [
+      "people-moving-in-room"
+    ],
+    {
+      "mode": "M",
+      "time": "1/320",
+      "aperture": "f/2"
+    }
+  ],
+  [
+    "Børn løber i gangen uden blitz",
+    [
+      "children-playing-indoor"
+    ],
+    {
+      "time": "1/500",
+      "lens": "sigma",
+      "noFlash": true
+    }
+  ],
+  [
+    "Børneportræt ved vinduet indendørs",
+    [
+      "child-window-daylight"
+    ],
+    {
+      "mode": "M",
+      "aperture": "f/2.8",
+      "iso": "Auto"
+    }
+  ],
+  [
+    "Juleaften børn leger uden at bruge 430EX II",
+    [
+      "children-playing-indoor"
+    ],
+    {
+      "noFlash": true,
+      "time": "1/250"
+    }
+  ],
+  [
+    "Hele familien samlet i flere rækker uden at bruge nogen blitz indendørs",
+    [
+      "portrait-group-indoor"
+    ],
+    {
+      "aperture": "f/5.6",
+      "noFlash": true
+    }
+  ],
+  [
+    "Gruppefoto i stuen i to rækker med indirekte blitz",
+    [
+      "portrait-group-indoor-bounce-flash"
+    ],
+    {
+      "aperture": "f/5.6",
+      "flash": true,
+      "iso": "800"
+    }
+  ],
+  [
+    "Gaver juleaften børn løber med blitz",
+    [
+      "children-bounce"
+    ],
+    {
+      "flash": true,
+      "time": "1/250"
+    }
+  ],
+  [
+    "Familie juleaften ved bordet i et dunkelt rum Av",
+    [
+      "family-table"
+    ],
+    {
+      "mode": "Av",
+      "noFlash": true
+    }
+  ],
+  [
+    "Barn i løb hjemme med kitobjektivet uden blitz",
+    [
+      "children-playing-indoor"
+    ],
+    {
+      "time": "1/500",
+      "aperture": "f/3.5",
+      "focal": "18mm",
+      "lens": "18-55",
+      "noFlash": true
+    }
+  ],
+  [
+    "Hund i bevægelse hjemme med Sigma",
+    [
+      "pet-playing-indoor"
+    ],
+    {
+      "mode": "M",
+      "time": "1/500",
+      "aperture": "f/1.8"
+    }
+  ],
+  [
+    "Hund løber indendørs",
+    [
+      "pet-playing-indoor"
+    ],
+    {
+      "mode": "M",
+      "time": "1/640",
+      "aperture": "f/1.8"
+    }
+  ],
+  [
+    "Hund indendørs står stille",
+    [
+      "dog-portrait-calm"
+    ],
+    {
+      "mode": "Av",
+      "aperture": "f/2.8"
+    }
+  ],
+  [
+    "Hund løber i parken med 70-300",
+    [
+      "dog-running-park"
+    ],
+    {
+      "time": "1/1250",
+      "lens": "70-300"
+    }
+  ],
+  [
+    "Mad ved vinduet med 18-55",
+    [
+      "food-window-close-up"
+    ],
+    {
+      "mode": "Av",
+      "aperture": "f/5.6",
+      "lens": "18-55"
+    }
+  ],
+  [
+    "Mad hælder ved vinduet 18-35",
+    [
+      "food-pour"
+    ],
+    {
+      "mode": "M",
+      "time": "1/800",
+      "lens": "sigma"
+    }
+  ],
+  [
+    "Fodbold i dagslys langt væk 70-300",
+    [
+      "outdoor-sport-daylight"
+    ],
+    {
+      "mode": "Tv",
+      "time": "1/1000",
+      "lens": "70-300"
+    }
+  ],
+  [
+    "Fodbold indendørs med 18-35 i svagt lys",
+    [
+      "indoor-sport-action"
+    ],
+    {
+      "mode": "M",
+      "time": "1/800",
+      "lens": "sigma"
+    }
+  ],
+  [
+    "Fugl i luften langt væk 55-200",
+    [
+      "bird-in-air-far"
+    ],
+    {
+      "mode": "Tv",
+      "lens": "55-200",
+      "time": "1/2000"
+    }
+  ],
+  [
+    "Svagt lys koncert indendørs bagerst 55-200 ingen blitz",
+    [
+      "concert-stage-telephoto"
+    ],
+    {
+      "lens": "55-200",
+      "time": "1/250",
+      "aperture": "f/5.6",
+      "noFlash": true
+    }
+  ],
+  [
+    "Koncert tæt ved scenen i lavt lys uden min flash",
+    [
+      "concert-indoor-stage"
+    ],
+    {
+      "lens": "sigma",
+      "time": "1/250",
+      "aperture": "f/1.8",
+      "noFlash": true
+    }
+  ],
+  [
+    "Landskab i dagslys på stativ 18-55",
+    [
+      "landscape-tripod-daylight"
+    ],
+    {
+      "mode": "Av",
+      "aperture": "f/8",
+      "lens": "18-55"
+    }
+  ],
+  [
+    "Vandfald lang eksponering i stærk sol med ND-filter 18-55",
+    [
+      "waterfall-long-exposure-nd"
+    ],
+    {
+      "mode": "M",
+      "time": "1/2s",
+      "aperture": "f/11",
+      "iso": "100"
+    }
+  ],
+  [
+    "Stjerner i mørke på stativ 18-35",
+    [
+      "stars-wide-field"
+    ],
+    {
+      "mode": "M",
+      "time": "8s",
+      "iso": "3200"
+    }
+  ],
+  [
+    "Kraftigt nordlys på stativ 18-55",
+    [
+      "aurora-fast"
+    ],
+    {
+      "mode": "M",
+      "time": "2s",
+      "aperture": "f/3.5",
+      "lens": "18-55"
+    }
+  ],
+  [
+    "Nordlys på stativ med 70-300",
+    [],
+    {}
+  ],
+  [
+    "Ferie i byen om dagen med 18-55",
+    [
+      "travel-walkabout-day"
+    ],
+    {
+      "mode": "Av",
+      "aperture": "f/5.6",
+      "lens": "18-55"
+    }
+  ],
+  [
+    "Rejsefoto i byen om aftenen med Sigma",
+    [
+      "travel-city-lights"
+    ],
+    {
+      "mode": "M",
+      "time": "1/160",
+      "aperture": "f/2.2",
+      "lens": "sigma"
+    }
+  ],
+  [
+    "Kirkefoto inde med Av",
+    [
+      "church-interior"
+    ],
+    {
+      "mode": "Av",
+      "noFlash": true,
+      "aperture": "f/4"
+    }
+  ],
+  [
+    "fabrikskode xyzyzx",
+    [],
+    {}
+  ],
+  [
+    "Dåb inde uden blitz",
+    [
+      "church-ceremony-indoor"
+    ],
+    {
+      "mode": "Av",
+      "noFlash": true
+    }
+  ],
+  [
+    "18-55",
+    [],
+    {}
+  ]
+]

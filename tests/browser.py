@@ -193,8 +193,8 @@ def test_current(browser, width, url):
     field.press("Enter")
     p.locator("[data-relax=long-tele]").click()
     assert p.locator("[data-open-result]").first.get_attribute("data-open-result")=="children-playing-indoor"
-    cache=p.evaluate("""async()=>{let names=await caches.keys();let c=await caches.open(names.find(n=>n.includes('v0.33.1')));return (await c.keys()).map(k=>k.url)}""")
-    assert len(cache)>=26 and any(x.split("?")[0].endswith("three.module.min.js") for x in cache), cache
+    cache=p.evaluate("""async()=>{let names=await caches.keys();let c=await caches.open(names.find(n=>n.includes('v0.34.1')));return (await c.keys()).map(k=>k.url)}""")
+    assert len(cache)==30 and any(x.split("?")[0].endswith("three.module.min.js") for x in cache), cache
     c.set_offline(True)
     p.goto(url+"?offline=1")
     p.wait_for_selector("#search-input")
@@ -218,7 +218,7 @@ def test_current(browser, width, url):
             p.locator("[data-astro-focal]").press("End")
             assert p.locator("[data-limit]").inner_text()=="4s"
         if id=="star-trails-sequence":
-            assert "22 sek." in p.locator(".exposure-plan").inner_text()
+            assert "28 sek." in p.locator(".exposure-plan").inner_text()
             assert not p.locator("[data-astro-focal]").count()
         if id=="bulb-night":
             assert "Programhjul på B" in p.locator(".dial-guide").inner_text()
@@ -242,22 +242,34 @@ def migrate(browser, folder, base, url):
       await caches.open("other-app"); await caches.open("photo-assistant-core-%2Felse%2F-v0.33.0");
     }""",old)
     old_cache = next(k for k in p.evaluate("caches.keys()")
-                     if k == "photo-assistant-core-v0.32.1" or "%2Ffoto%2F-v0.33.0-" in k)
+                     if k == "photo-assistant-core-v0.32.1" or any(f"%2Ffoto%2F-v{version}-" in k for version in ("0.33.0","0.33.1","0.33.2","0.33.3","0.34.0")))
     copy(root,folder)
     os.utime(folder/"service-worker.js")
     p.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)")
-    p.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)")
+    p.evaluate("""async()=>{
+      const until=Date.now()+15000;
+      while(Date.now()<until){
+        if((await navigator.serviceWorker.getRegistration())?.waiting) return;
+        await new Promise(resolve=>setTimeout(resolve,80));
+      }
+      throw new Error("Updated worker never finished installing");
+    }""")
     p.close()
     p=c.new_page()
     # Reopen after activation, without racing a navigation into the old worker.
     p.goto(url.rsplit("foto/",1)[0])
-    p.wait_for_function("""async oldCache=> {
-      const r=await navigator.serviceWorker.getRegistration('foto/');
-      return r?.active?.state==='activated' && !r.waiting && !r.installing &&
-        !(await caches.keys()).includes(oldCache);
-    }""", arg=old_cache, timeout=15000)
+    p.evaluate("""async oldCache=> {
+      const until=Date.now()+15000;
+      while(Date.now()<until){
+        const r=await navigator.serviceWorker.getRegistration('foto/');
+        const keys=await caches.keys();
+        if(r?.active?.state==='activated' && !r.waiting && !r.installing &&
+           !keys.includes(oldCache) && keys.some(n=>n.includes('%2Ffoto%2F-v0.34.1'))) return;
+        await new Promise(resolve=>setTimeout(resolve,80));
+      }
+      throw new Error("Updated worker never took over");
+    }""", old_cache)
     p.goto(url)
-    p.wait_for_function("caches.keys().then(keys=>keys.some(n=>n.includes('%2Ffoto%2F-v0.33.1')))")
     keys=p.evaluate('caches.keys()')
     assert all(k in keys for k in ["other-app","photo-assistant-core-%2Felse%2F-v0.33.0"]),keys
     c.set_offline(True)
@@ -269,7 +281,7 @@ def migrate(browser, folder, base, url):
     p.locator("[data-view=presets]").click()
     assert "Før" in p.locator("#content").inner_text()
     assert p.evaluate('JSON.parse(localStorage.getItem("photoAssistant.presets"))')==[old]
-    print(f"{old_cache} → 0.33.1 · cache isolation and preset unchanged · OK")
+    print(f"{old_cache} → 0.34.1 · cache isolation and preset unchanged · OK")
     c.close()
 
 

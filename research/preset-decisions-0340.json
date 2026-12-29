@@ -1,0 +1,434 @@
+[
+  {
+    "presetId": "child-window-play",
+    "profileId": "child-window-play",
+    "when": "Moderat leg i et lyst felt ved vinduet. Lidt mere dybde hjælper, når barnet vender sig.",
+    "limit": "I mørkere områder kan du åbne til f/1.8. Ved løb skal du vælge kortere tid eller fotografere i endnu bedre lys.",
+    "evidence": [
+      "tamron-kids",
+      "neon-bounce-child"
+    ]
+  },
+  {
+    "presetId": "child-window-backlight",
+    "profileId": "child-window-backlight",
+    "when": "Lyset kommer bagfra. Barnets ansigt skal stadig have detaljer.",
+    "limit": "Hvis ansigtet er mørkt, vend det mere mod indfaldende lys, brug en hvid væg, eller lad baggrunden blive lidt lysere. Ingen blitz i dette preset.",
+    "evidence": [
+      "bounce-window-pair",
+      "tamron-kids"
+    ]
+  },
+  {
+    "presetId": "infant-window",
+    "profileId": "infant-window",
+    "when": "Et stille motiv, hvor hudtone og fokusdybde er vigtigere end kort actiontid.",
+    "limit": "Hold kameraet stabilt. Vælg f/4 til to ansigter med forskellig afstand, hvis lyset rækker.",
+    "evidence": [
+      "tamron-kids",
+      "bounce-window-pair"
+    ]
+  },
+  {
+    "presetId": "family-single-row-window",
+    "profileId": "family-single-row-window",
+    "when": "En enkelt række gør f/4 realistisk ved godt ansigtslys.",
+    "limit": "Hvis der kommer flere rækker, luk nær f/5.6 eller f/7.1 og find mere lys frem for blot at fortsætte ved f/4.",
+    "evidence": [
+      "bounce-window-pair",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "group-side-window",
+    "profileId": "group-side-window",
+    "when": "Flere rækker og jævnt, ensrettet lys uden blitz.",
+    "limit": "Ved EV4 ville f/5.6 og 1/125 kræve ca. ISO 24.500. Gå tættere på stor lyskilde, eller lav én række.",
+    "evidence": [
+      "canon-depth",
+      "bounce-window-pair"
+    ]
+  },
+  {
+    "presetId": "family-tungsten-window",
+    "profileId": "family-tungsten-window",
+    "when": "Ens hudfarve ved bordet, når et køligt vindue og en varm lampe rammer forskelligt.",
+    "limit": "Øger du fokusdybden til f/4, skal du kontrollere ISO. Én hvidbalance kan sjældent ensrette to lyskilder på samme ansigt.",
+    "evidence": [
+      "tamron-kids",
+      "canon-80d-manual"
+    ]
+  },
+  {
+    "presetId": "portrait-candles-no-flash",
+    "profileId": "portrait-candles-no-flash",
+    "when": "Varmt, svagt lys fra ét sted og en rolig person.",
+    "limit": "EV2 ved 1/100 og f/2 vil kræve ca. ISO 10.000. Ved mørkere lys kan et lille fast lys gøre en stor forskel. Hold lys og brandbart materiale adskilt.",
+    "evidence": [
+      "canon-80d-manual",
+      "ow-limited"
+    ]
+  },
+  {
+    "presetId": "tree-lights-handheld",
+    "profileId": "tree-lights-handheld",
+    "when": "Registrér lysene uden at miste al struktur i træet, når der ikke er stativ.",
+    "limit": "Lysene kan klippe, længe før rummet ser lyst ud. Prøv kortere tid eller mindre positiv kompensation. Uden personer kan en sikker afsats bruges til længere tid.",
+    "evidence": [
+      "sigma-cherokee",
+      "nikitas-night"
+    ]
+  },
+  {
+    "presetId": "portrait-side-window",
+    "profileId": "portrait-side-window",
+    "when": "Sidelys giver form i ansigtet. Øjenafstand og dybde bliver synlige ved kort afstand.",
+    "limit": "Hvis øjet bagest skal være skarpt, prøv f/4 eller flyt dig lidt tilbage. Tjek at Av holder tilstrækkeligt kort tid.",
+    "evidence": [
+      "bounce-window-pair",
+      "sigma-cherokee"
+    ]
+  },
+  {
+    "presetId": "dog-window-dark-coat",
+    "profileId": "dog-window-dark-coat",
+    "when": "Stille hund med mørk pels. Lys på øjne og pels er vigtigere end høj ISO alene.",
+    "limit": "Ved bevægelse vælg AI Servo og kortere tid. Flyt hunden mod vinduet, hvis ISO stiger og søgningen efter fokus tager for lang tid.",
+    "evidence": [
+      "tamron-kids",
+      "nikitas-hawk"
+    ]
+  },
+  {
+    "presetId": "fish-aquarium",
+    "profileId": "fish-aquarium",
+    "when": "Bevægelse bag glas og ofte mørke, mens refleksioner fra rummet forstyrrer.",
+    "limit": "Blitz er udeladt. Ved lavt lys vælg 1/250 til langsomme fisk. Farveskift fra akvariet skal vurderes på en RAW-prøve.",
+    "evidence": [
+      "aquarium-method",
+      "nikitas-hawk"
+    ]
+  },
+  {
+    "presetId": "museum-glass-object",
+    "profileId": "museum-glass-object",
+    "when": "Stille motiv med refleksioner, hvor blitz kan være forbudt og give genskin.",
+    "limit": "Spørg om fotoregler. Fotografér håndholdt med kontrolleret tid. Stativ, kontakt med montren og blitz forudsættes ikke.",
+    "evidence": [
+      "aquarium-method",
+      "commons-interior"
+    ]
+  },
+  {
+    "presetId": "food-backlit-window",
+    "profileId": "food-backlit-window",
+    "when": "Synlige lag og højlys i mad uden at fronten bliver for mørk.",
+    "limit": "Se især efter overbelyste lyse felter på bestik og tallerken. Afstanden til bordet bestemmer hvor meget der er skarpt.",
+    "evidence": [
+      "food-backlight",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "steam-from-food",
+    "profileId": "steam-from-food",
+    "when": "En bevægelig lys damp skal tegne sig mod en mørkere flade.",
+    "limit": "Vælg 1/160 for blødere damp eller 1/640 for mere struktur, hvis du har lys. Ved svagt lys flyt motivet mod vinduet.",
+    "evidence": [
+      "food-steam-example",
+      "food-backlight"
+    ]
+  },
+  {
+    "presetId": "hands-available-light",
+    "profileId": "hands-available-light",
+    "when": "Hænderne arbejder i kort afstand. Dybden omkring værktøj eller mad betyder noget.",
+    "limit": "F/3.2 giver mere dybde end f/1.8. Flyt handlingen til lyset før du gør 1/320 længere.",
+    "evidence": [
+      "neon-bounce-child",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "stage-led-close",
+    "profileId": "stage-led-close",
+    "when": "Farvet lys kan klippe én kanal, selv når det almindelige histogram ser roligt ud.",
+    "limit": "Prøv Anti-flicker i søgeren ved 100/120 Hz, hvis det hjælper. LED-dæmpning kan have andre frekvenser. Kontrollér en serie ved samme tid.",
+    "evidence": [
+      "ow-kanye",
+      "ow-limited"
+    ]
+  },
+  {
+    "presetId": "stage-led-far",
+    "profileId": "stage-led-far",
+    "when": "Lange zoomområder koster lys. Motivet kan være skarpt eller lyst alt efter scenen.",
+    "limit": "Ved EV5 koster 1/250 f/5.6 ca. ISO 24.500. Vent på lys, gå tættere med Sigma hvis adgang tillader det, eller vælg 1/125 kun til stille gestik.",
+    "evidence": [
+      "ow-kanye",
+      "ow-limited",
+      "nikitas-hawk"
+    ]
+  },
+  {
+    "presetId": "bird-landing-water",
+    "profileId": "bird-landing-water",
+    "when": "Følg kroppen før vandkontakt. Vinger og sprøjt kræver kort tid.",
+    "limit": "Højlys på refleks eller hvide fjer styrer korrektion. Prøv 1/1250, hvis fuglen glider roligt og lyset presser ISO.",
+    "evidence": [
+      "bird-aperture",
+      "vic-ruffleg"
+    ]
+  },
+  {
+    "presetId": "aircraft-frozen",
+    "profileId": "aircraft-frozen",
+    "when": "Frys jetflyets form under landing og bevar skarp hale og vingespidser.",
+    "limit": "Lys himmel kan presse eksponeringen. Brug et prøvefoto af flyet. Mindre brændvidde gør det lettere at følge motivet.",
+    "evidence": [
+      "commons-airliner",
+      "canon-action"
+    ]
+  },
+  {
+    "presetId": "aircraft-pan",
+    "profileId": "aircraft-pan",
+    "when": "Følg flyet og lad baggrunden stryge forbi.",
+    "limit": "Stærk sol kan kræve mindre åbning, selv ved ISO 100. Slør afhænger af hastighed og retning. Brug Mode 2 på den originale 70–300 IS USM.",
+    "evidence": [
+      "commons-airliner",
+      "canon-action"
+    ]
+  },
+  {
+    "presetId": "insect-flying",
+    "profileId": "insect-flying",
+    "when": "Flyvende små dyr kræver både forudsigelig placering og mere fokusdybde.",
+    "limit": "Stærkt lys hjælper. Ved EV10 kræver f/8 og 1/1600 omkring ISO 10.000. Vent på et lyst felt eller et kort svæv.",
+    "evidence": [
+      "commons-butterfly",
+      "bird-aperture"
+    ]
+  },
+  {
+    "presetId": "urban-night-neon",
+    "profileId": "urban-night-neon",
+    "when": "Et fast skilt med kraftige farver og mørk baggrund.",
+    "limit": "Til gående mennesker kræves kortere tid. Vælg Går, eller prøv 1/250 med mere lys på personen.",
+    "evidence": [
+      "nikitas-night",
+      "neon-street"
+    ]
+  },
+  {
+    "presetId": "street-rain-reflections",
+    "profileId": "street-rain-reflections",
+    "when": "Regn giver lyse striber og spejlinger. Vælg om spejling eller mennesker skal være skarpe.",
+    "limit": "Brug 1/250 til skarpe personer. Tør frontglasset, hold kamera tørt, og prøv kortere eksponering hvis lyse skilte klipper.",
+    "evidence": [
+      "neon-street",
+      "nikitas-night"
+    ]
+  },
+  {
+    "presetId": "glass-city-reflection",
+    "profileId": "glass-city-reflection",
+    "when": "Brug spejlingen bevidst og afgør hvilken af de to dybder der skal være skarp.",
+    "limit": "Til et motiv bag ruden vælg Gennem glas. Ved svagt lys, læs Av-tiden og tjek rystelser.",
+    "evidence": [
+      "aquarium-method",
+      "commons-reflection"
+    ]
+  },
+  {
+    "presetId": "water-sun-sparkle",
+    "profileId": "water-sun-sparkle",
+    "when": "Korte glimt bevares med vejledende kort tid. Højlys er en del af udtrykket.",
+    "limit": "Ved mørkere vand eller overskyet lys må du hæve ISO for at holde tiden. Små spejlpunkter kan klippe uden at hele billedet er forkert.",
+    "evidence": [
+      "commons-water",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "snowflakes-frozen",
+    "profileId": "snowflakes-frozen",
+    "when": "Synlige snefnug kræver kontrast, afstanden til flagerne og den valgte tid betyder meget.",
+    "limit": "Høj ISO ved svagt lys er forventelig. Bevar sneens detaljer, og justér kun eksponeringen efter histogrammet.",
+    "evidence": [
+      "snow-example",
+      "commons-snow"
+    ]
+  },
+  {
+    "presetId": "snowflakes-streaks",
+    "profileId": "snowflakes-streaks",
+    "when": "Kameraet står roligt, og sneens egen bevægelse tegner streger.",
+    "limit": "Ved vind, rystelser eller for lange streger vælger du 1/80. IS hjælper på faste dele af billedet, ikke sneen.",
+    "evidence": [
+      "snow-example",
+      "commons-snow"
+    ]
+  },
+  {
+    "presetId": "blue-hour-moon-wide",
+    "profileId": "blue-hour-moon-wide",
+    "when": "Måne i et bredere miljø. Tidspunkt og lysforskel betyder mere end lang tele.",
+    "limit": "Ved stor forskel i lys må du prioritere månen eller tage separate billeder. Justér ISO og tid efter prøvebilledet.",
+    "evidence": [
+      "moon-dan",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "lightning-shelter",
+    "profileId": "lightning-shelter",
+    "when": "Længere optagelse øger chancen for et lyn i billedet, når du er sikkert indendørs.",
+    "limit": "Gå ikke ud i tordenvejr for at få et billede. Ved lyse striber forkort tiden eller luk blænden. Sikkerhed går først.",
+    "evidence": [
+      "lightning-example",
+      "lightning-safety"
+    ]
+  },
+  {
+    "presetId": "fireworks-city-context",
+    "profileId": "fireworks-city-context",
+    "when": "Bevar både spor og lys fra byen, som kan klippe ved for lang tid.",
+    "limit": "Prøv kortere mellem mange udbrud. Stå på et sikkert, tilladt sted, og vælg længere tid først, hvis byen stadig har strukturer.",
+    "evidence": [
+      "firework-examples",
+      "nikitas-night"
+    ]
+  },
+  {
+    "presetId": "start-1",
+    "profileId": "child-portrait-still",
+    "when": "Ét roligt barn ved et blødt vindue",
+    "limit": "Flyt ét AF-punkt til øjet. Ved sidelys, vend ansigtet før du ændrer ISO.",
+    "evidence": [
+      "tamron-kids",
+      "sigma-cherokee"
+    ]
+  },
+  {
+    "presetId": "start-5",
+    "profileId": "portrait-group-indoor-bounce-flash",
+    "when": "Opstillet gruppe med nær, neutral flade",
+    "limit": "F/5.6 kræver lys i alle rækker. Tjek begge ender og den bageste række, og flyt refleksionsfladen tættere ved svagt lys.",
+    "evidence": [
+      "canon-depth",
+      "bounce-window-pair"
+    ]
+  },
+  {
+    "presetId": "start-3",
+    "profileId": "children-playing-indoor",
+    "when": "Leg og gaver i svagt lys i stuen",
+    "limit": "1/250 er en start til moderat leg. Til løb vælges kortere tid, hvis der er lys på barnet.",
+    "evidence": [
+      "tamron-kids",
+      "neon-bounce-child"
+    ]
+  },
+  {
+    "presetId": "start-10",
+    "profileId": "dog-running-park",
+    "when": "Hund i fart i en park",
+    "limit": "Støt tele, og vælg central zone på åben baggrund eller enkeltpunkt nær træer. Til et roligt portræt vælger du en anden guide.",
+    "evidence": [
+      "bird-aperture",
+      "canon-action"
+    ]
+  },
+  {
+    "presetId": "start-12",
+    "profileId": "bird-flight-daylight",
+    "when": "Flyvende fugl på afstand",
+    "limit": "Start 1/2000 til flugt. 55–200 er en fallback uden IS. Vurdér den lyse fugl i histogrammet før EC.",
+    "evidence": [
+      "bird-aperture",
+      "vic-ruffleg"
+    ]
+  },
+  {
+    "presetId": "start-13",
+    "profileId": "concert-indoor-stage",
+    "when": "Tæt på scenen med lysstærk Sigma",
+    "limit": "Vent på en lys stribe i scenen. Tjek farvekanalernes højlys og alligevel fokus på ansigtet.",
+    "evidence": [
+      "ow-kanye",
+      "ow-limited"
+    ]
+  },
+  {
+    "presetId": "start-14",
+    "profileId": "concert-stage-telephoto",
+    "when": "Motivet er langt væk og scenelyset er afgørende",
+    "limit": "Tele f/5.6 kræver fire gange så meget ISO som f/2.8 ved samme tid og lys. Til roligt motiv kan 1/125 bruges med støtte.",
+    "evidence": [
+      "ow-kanye",
+      "ow-limited"
+    ]
+  },
+  {
+    "presetId": "start-15",
+    "profileId": "food-window-close-up",
+    "when": "Mad ved roligt vindueslys",
+    "limit": "Av fast ISO 400. Se efter mindst 1/60 håndholdt. Minimumstidsmenuen gælder ved Auto ISO.",
+    "evidence": [
+      "food-backlight",
+      "canon-depth"
+    ]
+  },
+  {
+    "presetId": "start-18",
+    "profileId": "travel-city-lights",
+    "when": "Lys i vinduer og bygninger, få personer",
+    "limit": "Den lave tid er til stillestående motiver. Hvis et ansigt skal være skarpt, skift til gadeliv og gå mod lyset.",
+    "evidence": [
+      "nikitas-night",
+      "neon-street"
+    ]
+  },
+  {
+    "presetId": "start-20",
+    "profileId": "waterfall-long-exposure-nd",
+    "when": "ND-filter er til rådighed, og vandet skal blive blødt",
+    "limit": "Lysmåling uden ND først. Vælg filter fra forskellen i trin, og vurder hvor meget vandstruktur du vil beholde.",
+    "evidence": [
+      "commons-water",
+      "canon-80d-manual"
+    ]
+  },
+  {
+    "presetId": "start-21",
+    "profileId": "stars-wide-field",
+    "when": "Mørk himmel og fast støtte",
+    "limit": "18 mm er et bredt udsnit på 80D. NPF er et skøn, og forstørrelse af stjerner afgør om tiden skal forkortes.",
+    "evidence": [
+      "sigmanpf",
+      "canon-80d-manual"
+    ]
+  },
+  {
+    "presetId": "start-22",
+    "profileId": "aurora-fast",
+    "when": "Hvis nordlyset flytter sig hurtigt",
+    "limit": "2 sek. kan fastholde et hurtigt gardin. Ved roligt svagt nordlys forsøg 6 sek. Tjek grøn kanal og fokus.",
+    "evidence": [
+      "aurora-example",
+      "canon-80d-manual"
+    ]
+  },
+  {
+    "presetId": "train-passing-day",
+    "profileId": "train-passing-day",
+    "when": "Stå på et sikkert, tilladt sted. Eksponér et tog i bevægelse.",
+    "limit": "Prøv 1/1000 og følg fronten. Når toget passerer tæt på og tværs, kan du prøve 1/1250 eller 1/1600.",
+    "evidence": [
+      "train-sangi",
+      "canon-action"
+    ],
+    "firstSeen": "observed holdout failure, then targeted repair"
+  }
+]

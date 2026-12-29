@@ -1267,3 +1267,32 @@ button,summary {cursor:pointer}
   .topbar h1 {font-size:21px}
   .app-shell {padding-inline:9px}
 }
+
+
+/* Built-in recipes and local presets share the same tab. */
+.starter-group { border-top: 1px solid var(--line); }
+.starter-group > summary { padding: 14px 4px; font-weight: 700; cursor: pointer; }
+.starter-group > summary small { margin-inline-start: 4px; font-weight: 400; }
+.starter-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); padding-bottom: 12px; }
+.starter-card { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.starter-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.starter-card p { margin: 5px 0; }
+.starter-values { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.starter-values span { border: 1px solid var(--line); border-radius: 20px; padding: 4px 9px; font-variant-numeric: tabular-nums; }
+.starter-lens { font-size: .88rem; }
+.starter-card button { margin-top: 7px; }
+.starter-intro { margin: 6px 0 14px; }
+.light-example summary { cursor: pointer; text-decoration: underline; }
+.light-example { margin: 10px 0; }
+.update-banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; }
+.update-banner p { margin: 0; }
+
+.starter-family-advice { margin: .6rem .85rem .2rem; }
+.starter-shortcuts { border-top: 1px solid var(--line); padding: .8rem 0 0; }
+.starter-shortcuts h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.starter-shortcuts button { margin: 0 .35rem .35rem 0; min-height: 40px; }
+.field-check { border-left: 3px solid currentColor; padding: .6rem .75rem; margin: .55rem 0; }
+.field-check p, .field-check ul { margin: .35rem 0 0; }
+.field-check ul { padding-left: 1.2rem; }
+.field-check-blocked { border-left-width: 5px; }
+.context-technique { margin: .65rem 0; }

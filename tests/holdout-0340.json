@@ -1,0 +1,296 @@
+[
+  {
+    "evidenceId": "c79481558",
+    "source": "https://commons.wikimedia.org/wiki/File:Taipei_-_Skyline_Sunset.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Solnedgang og landskab fra byen",
+    "subjectsAny": [
+      "sunset",
+      "landscape"
+    ],
+    "noFlash": true
+  },
+  {
+    "evidenceId": "c82214040",
+    "source": "https://commons.wikimedia.org/wiki/File:Ogoe_Station_01.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "architecture",
+      "small-building",
+      "city",
+      "daylight",
+      "kit"
+    ],
+    "guide": "architecture-small-city-day",
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "c114276482",
+    "source": "https://commons.wikimedia.org/wiki/File:Taipei_101_New_Year_Fireworks_2022.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fyrværkeri i byen med stativ uden blitz",
+    "subjectsAny": [
+      "fireworks"
+    ],
+    "noFlash": true
+  },
+  {
+    "evidenceId": "c154230010",
+    "source": "https://commons.wikimedia.org/wiki/File:Sangi_Railway_801_series_803F_20240720-_MG_4246-2.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Tog i fart udefra skarpt i dagslys",
+    "subjectsAny": [
+      "train"
+    ],
+    "noFlash": true,
+    "promotedAfterInitialHoldout": true
+  },
+  {
+    "evidenceId": "c155280418",
+    "source": "https://commons.wikimedia.org/wiki/File:Pape_Station_Ontario_Line_Construction_2024-11-15_01.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "architecture",
+      "large-building",
+      "city",
+      "daylight",
+      "no-flash",
+      "kit"
+    ],
+    "subjectsAny": [
+      "architecture"
+    ],
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "c163547662",
+    "source": "https://commons.wikimedia.org/wiki/File:Wellesley_TTC_Subway_Station,_April_12_2025_(02).jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Arkitektur indendørs håndholdt uden blitz 18-55",
+    "subjectsAny": [
+      "architecture",
+      "church",
+      "museum"
+    ],
+    "blocked": false,
+    "noFlash": true
+  },
+  {
+    "evidenceId": "c180016196",
+    "source": "https://commons.wikimedia.org/wiki/File:Railway_Tracks_in_the_Don_Valley,_July_17_2024.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "landscape",
+      "daylight",
+      "kit",
+      "no-tripod"
+    ],
+    "subjectsAny": [
+      "landscape"
+    ],
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "c180882310",
+    "source": "https://commons.wikimedia.org/wiki/File:Wernigerode_-_Klintgasse_5_-_Museum_Schiefes_Haus_01.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Museum udefra om dagen 18-55 uden blitz",
+    "guide": "museum-exterior-day",
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "c194940096",
+    "source": "https://commons.wikimedia.org/wiki/File:Pancake_vendor_-_Sofia_2026-06-21_01.jpg",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Madlavning i dagslys ved vinduet uden blitz",
+    "subjectsAny": [
+      "food"
+    ],
+    "noFlash": true
+  },
+  {
+    "evidenceId": "c195158124",
+    "source": "https://commons.wikimedia.org/wiki/File:Rajapatsaan_S-Market.JPG",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Stor bygning i byen i dagslys med kitobjektivet",
+    "subjectsAny": [
+      "architecture"
+    ],
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "f55731929301",
+    "source": "https://www.flickr.com/photos/8733637@N04/55731929301/",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "car",
+      "parked",
+      "daylight",
+      "kit",
+      "no-flash"
+    ],
+    "guide": "car-parked-daylight",
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "nikon-aquarium-0",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fisk i akvarium gennem glas uden blitz",
+    "guide": "fish-aquarium",
+    "noFlash": true
+  },
+  {
+    "evidenceId": "nikon-aquarium-1",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "aquarium",
+      "glass-through",
+      "no-flash",
+      "kit"
+    ],
+    "guide": "fish-aquarium",
+    "lens": "canon-ef-s-18-55-is-stm"
+  },
+  {
+    "evidenceId": "nikon-aquarium-2",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Akvariefisk svømmer indendørs uden blitz Sigma",
+    "guide": "fish-aquarium",
+    "noFlash": true
+  },
+  {
+    "evidenceId": "nikon-aquarium-4",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "fish",
+      "aquarium",
+      "active-motion",
+      "near",
+      "no-flash",
+      "sigma"
+    ],
+    "guide": "fish-aquarium",
+    "time": "1/320"
+  },
+  {
+    "evidenceId": "nikon-aquarium-5",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fisk i akvariet med 70-300 uden blitz",
+    "guide": null
+  },
+  {
+    "evidenceId": "nikon-aquarium-6",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fisk i akvarium i lavt lys uden blitz",
+    "guide": "fish-aquarium",
+    "noFlash": true
+  },
+  {
+    "evidenceId": "nikon-aquarium-7",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "aquarium",
+      "glass-through",
+      "no-tripod",
+      "no-flash",
+      "sigma"
+    ],
+    "guide": "fish-aquarium",
+    "blocked": false
+  },
+  {
+    "evidenceId": "nikon-aquarium-10",
+    "source": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/how-to-take-great-photos-at-the-aquarium",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fisk gennem akvarieglas uden stativ uden blitz",
+    "guide": "fish-aquarium",
+    "noFlash": true
+  },
+  {
+    "evidenceId": "expert-80d-1",
+    "source": "https://www.expertreviews.co.uk/technology/printing-cameras/canon-eos-80d-review-should-you-wait-for-the-eos-90d",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "architecture",
+      "large-building",
+      "city",
+      "bright-sun",
+      "kit"
+    ],
+    "subjectsAny": [
+      "architecture"
+    ],
+    "iso": "100"
+  },
+  {
+    "evidenceId": "expert-80d-2",
+    "source": "https://www.expertreviews.co.uk/technology/printing-cameras/canon-eos-80d-review-should-you-wait-for-the-eos-90d",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "architecture",
+      "large-building",
+      "city",
+      "daylight",
+      "no-tripod",
+      "kit"
+    ],
+    "subjectsAny": [
+      "architecture"
+    ],
+    "blocked": false
+  },
+  {
+    "evidenceId": "expert-80d-3",
+    "source": "https://www.expertreviews.co.uk/technology/printing-cameras/canon-eos-80d-review-should-you-wait-for-the-eos-90d",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Arkitektur højlys i byen i dagslys 18-55",
+    "subjectsAny": [
+      "architecture"
+    ],
+    "mode": "Av"
+  },
+  {
+    "evidenceId": "expert-80d-4",
+    "source": "https://www.expertreviews.co.uk/technology/printing-cameras/canon-eos-80d-review-should-you-wait-for-the-eos-90d",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Enkeltportræt af én person i dagslys uden blitz",
+    "subjectsAny": [
+      "person"
+    ],
+    "noFlash": true
+  },
+  {
+    "evidenceId": "stirr-bird-1",
+    "source": "https://photographicfreedom.com/bird-photography-camera-settings",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "tags": [
+      "bird",
+      "flight",
+      "daylight",
+      "long-tele",
+      "no-flash"
+    ],
+    "guideAny": [
+      "bird-flight-daylight",
+      "bird-in-air-far"
+    ],
+    "time": "1/2000"
+  },
+  {
+    "evidenceId": "stirr-bird-2",
+    "source": "https://photographicfreedom.com/bird-photography-camera-settings",
+    "scopeNote": "Den danske forespørgsel beskriver en ny optagelse. Eksemplets lys og udstyr antages ikke identisk.",
+    "q": "Fugl på gren i mørk skov med 70-300 uden blitz",
+    "subjectsAny": [
+      "bird"
+    ],
+    "noFlash": true
+  }
+]

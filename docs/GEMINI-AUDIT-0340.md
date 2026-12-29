@@ -1,0 +1,12 @@
+
+# Uafhængig gennemgang af Fotohjælper 0.34.0
+
+Gennemgå det samlede danske produkt i arkivet. `baseline-0.33.3` og `kandidat-0.34.0` indeholder faktiske tags, guider, egne preset-regler, udstyr, lysberegning og de relevante UI- og kameramoduler. SHA’er står i manifestet. Rapportmappen har før/efter, 25 første holdout-cases med observeret resultat, genkørsel efter rettelser, samtlige tagpar og kliktest.
+
+1. Find mindst de højst prioriterede fejl ved at kontrollere de gamle og nye regler sammen. Tjek motiver, synonymer, hierarki, gentagne tags, eksklusive valg og fravalg. Bedøm også kombinationer på 3–6 tags og hvad der tilbydes som næste klik. Forsøg at finde en klikbar sti, hvor første resultat ikke opfylder hele den synlige kombination. Se efter værdifulde valg, der forsvinder uden god grund. Prøv både tilføj, fjern, Skift til og fritekst.
+2. Gennemgå tætte og modstridende tilfælde. Nogle oplagte eksempler er juleaften + løb + Sigma + uden blitz, mad + vindue + modlys, gruppe i flere rækker, koncert på afstand med 55–200, LED i svagt lys, akvarieglas, panorering, tog, sne, lysende bygninger og stjerner uden stativ. Brug eksemplerne som stikprøver, og find selv tilfælde uden for listen.
+3. Efterprøv tallene mod Canon EOS 80D, Sigma 18–35 Art, EF-S 18–55 IS STM, EF 55–200 II, original EF 70–300 IS USM og 430EX II. Angiv hvilke oplysninger der er hardwarefakta, konkret fotografens dokumentation eller jeres egen faglige vurdering. Kontrollér AF-område, motivbevægelse, variabel zoomblænde, IS/Panning, Auto ISO-loft, fast ISO i blitzscenarier, normal synk, LED og evnen til at betjene knapperne.
+4. Kontrollér relevante kildeposter. Følg de originale foto-URLs. Kig efter gengivne EXIF-værdier fra forkert ressource, gentagelser, en beskåret eller grupperet optagelse hvor vi angiver forkert betydning, genbrug af illustrationer som om de var data, og antagelser om ukendt lys, afstand, motiv, behandling eller flash. Brug fysisk kamera- og objektivbegrænsning til at afgøre overførsel.
+5. Skriv konkrete anbefalinger i prioriteret rækkefølge. Angiv forespørgsel eller klikrækkefølge, relevant tag-/guide-/preset-id, observeret svar, hvorfor det giver et praktisk problem, konkret ændring, og den direkte kilde eller det regnestykke der begrunder ændringen. Giv gerne en ny, uafhængig testcase pr. vigtig fejl og peg på usikkerheder. Der skal ikke bruges private billeder, loginoplysninger eller adgang til produktion.
+
+Formålet er review-feedback til Mads. Denne gennemgang udgiver ingen ændring.

@@ -2,17 +2,17 @@
 const PREFIX = "photo-assistant-core-";
 const SCOPE = new URL(self.registration.scope);
 const NS = PREFIX + encodeURIComponent(SCOPE.pathname) + "-";
-const CACHE_NAME = NS + "v0.33.1-1";
+const CACHE_NAME = NS + "v0.34.1-1";
 const CORE_ASSETS = [
   "./","./index.html","./src/main.js","./src/styles.css",
   "./public/manifest.webmanifest","./public/icons/icon.svg","./public/icons/icon-192.png",
   "./public/icons/icon-512.png","./public/icons/apple-touch-icon.png",
   "./src/lib/ambient.js","./src/lib/astro.js","./src/lib/camera3d.js","./src/lib/eos80d.js",
-  "./src/lib/exif.js","./src/lib/focal.js","./src/lib/presets.js","./src/lib/recommendations.js",
-  "./src/lib/scenario.js","./src/lib/search.js","./src/lib/storage.js","./src/lib/troubleshoot.js",
+  "./src/lib/exif.js","./src/lib/field-conditions.js","./src/lib/focal.js","./src/lib/presets.js","./src/lib/recommendations.js",
+  "./src/lib/scenario.js","./src/lib/search.js","./src/lib/storage.js","./src/lib/troubleshoot.js","./src/lib/starter-presets.js",
   "./src/vendor/three.core.min.js","./src/vendor/three.module.min.js",
   "./src/data/equipment/index.json","./src/data/learn/lessons.json",
-  "./src/data/search/taxonomy.json","./src/data/situations/core-profiles.json"
+  "./src/data/search/taxonomy.json","./src/data/situations/core-profiles.json","./src/data/situations/starter-presets.json"
 ];
 const known = new Set(CORE_ASSETS.map(path=>new URL(path,SCOPE).href));
 
@@ -24,6 +24,13 @@ self.addEventListener("install",event=>{
       asset.searchParams.set("release",CACHE_NAME);
       return new Request(asset,{cache:"no-store"});
     }))));
+});
+
+// The release waits for old tabs unless a user confirms the update in the app.
+self.addEventListener("message",event=>{
+  if (event.data?.type==="activate-photo-update" && event.source?.url?.startsWith(SCOPE.href)) {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate",event=>{

@@ -61,7 +61,7 @@ with sync_playwright() as playwright:
         assert "55-200" in page.locator(".hero-setting").inner_text()
         assert "Ingen IS" in page.locator(".camera-facts").inner_text()
         search(page,"vandfald lang eksponering dagslys").click()
-        assert "ND-filter" in page.locator(".detail-panel h2").inner_text()
+        assert "For meget lys" in page.locator(".detail-panel [data-field-check]").inner_text()
         search(page,"børn leger udenfor indendørs")
         assert page.get_by_text("Vælg enten et sted inde eller ude.").is_visible()
         search(page,"Av for lyst")

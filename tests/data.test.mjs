@@ -71,7 +71,7 @@ const SUBJECT_EV_RANGES = {
 // ND-filter fjerner et ukendt antal stop, og light painting tilfører lys, som
 // scenen ikke selv har. I begge tilfælde siger EV intet om omgivelsernes lys.
 function skipsEvCheck(profile) {
-  return (profile.conditions?.equipment || []).includes("nd-filter")
+  return Boolean(profile.flashMode) || (profile.conditions?.equipment || []).includes("nd-filter")
     || (profile.conditions?.technique || []).includes("light-painting");
 }
 

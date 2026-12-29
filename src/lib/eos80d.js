@@ -21,7 +21,7 @@ export function displayTime(time) {
 }
 
 export function shutterLabel(s) {
-  if (s.mode === "Av" || s.mode === "P") return s.target ? `Auto · sigt efter ${s.target}` : "Auto";
+  if (s.mode === "Av" || s.mode === "P") return s.target ? `${s.iso==="Auto" ? "Auto" : "Søgerens tid"} · sigt efter ${s.target}` : "Auto";
   return s.shutter;
 }
 
@@ -39,7 +39,8 @@ export function controls(s) {
   return [
     `Programhjul på ${s.mode === "Bulb" ? "B" : s.mode}. ${front[s.mode]}`,
     `ISO-knap → forhjul til ${auto ? "A (Auto)" : s.iso}. Tryk udløseren halvt ned.${auto ? " Nu ser du den valgte ISO." : ""}`,
-    target || (s.mode === "Bulb" ? "Brug stativ og start timeren med udløseren." :
+    target || (s.mode === "Av" ? "Læs den valgte tid ved et halvt tryk. På stativ kan motivet tåle en længere tid." :
+      s.mode === "Bulb" ? "Brug stativ og start timeren med udløseren." :
       s.mode === "P" ? "Tjek tiden. Skift til Tv ved hurtig bevægelse." :
       `${speed} i søgeren betyder ${s.shutter.replace(/s$/, "")} sek.${s.mode === "Tv" ? " Blinker laveste blændetal, mangler du lys." : ""}`)
   ];
@@ -75,11 +76,35 @@ export function validPreset(settings, base, profile, lens) {
   return out;
 }
 
+export function supportsTripod(profile) {
+  if (profile.tripodCompatible === false) return false;
+  if (profile.tripodCompatible || profile.gearStrategy.support?.includes("tripod") || profile.exposurePlan) return true;
+  const movement = profile.conditions.movement || [];
+  return !profile.warning && movement.includes("still") &&
+    movement.every(id=>["still","gentle-motion"].includes(id)) &&
+    !/servo/i.test(profile.baseSettings.focus);
+}
+
 export function resolveCamera(s,profile,lens,matches,notes) {
   const ids = new Set(matches.map(t => t.id));
   const astro = profile.family === "astro";
   const group = profile.conditions.style?.includes("group-portrait");
   const bright = ids.has("bright-sun") || profile.conditions.light?.every(t=>t==="bright-sun");
+  if (profile.flashMode === "fill" && profile.techniqueCard === "fill" && bright && !profile.flashSync) {
+    s.shutter="1/250";
+    s.aperture="f/11";
+    s.iso="100";
+    notes.push("Eksempel for direkte sol omkring EV15. Mål den belyste baggrund uden blitz, justér til histogrammet, og brug derefter E-TTL som fyld. f/11 kræver kortere afstand til blitzen.");
+  }
+  if (profile.flashSync === "hss") {
+    s.flashSync="hss";
+    notes.push("Mål baggrunden før blitz. Ved f/4 og ISO 100 svarer 1/2000 omtrent til EV15. HSS har kortere rækkevidde, så tjek fyldlyset på motivet og begynd på kort afstand.");
+  }
+  if (profile.techniqueCard==="stage" && ids.has("low-light") &&
+      !ids.has("running") && speedIndex(s.shutter)>=0 && speedIndex(s.shutter)<speedIndex("1/320")) {
+    s.shutter="1/320";
+    notes.push("1/320 giver mere lys end 1/500. Prøv 1/500 til hurtige hænder, når kunstneren er bedre belyst.");
+  }
   if (group && ids.has("multiple-rows")) {
     const opening = Number(s.aperture.slice(2));
     if (opening<5.6) s.aperture="f/5.6";
@@ -92,8 +117,9 @@ export function resolveCamera(s,profile,lens,matches,notes) {
   const moving = matches.filter(t=>!t.implied).map(t=>t.effects?.motion);
   const override = profile.motionShutter?.[moving.find(m => profile.motionShutter?.[m])];
   if (override) {
+    const previous = s.shutter;
     s.shutter = override;
-    notes.push(`Ved løb vælges ${override}. Det koster et trin lys i forhold til 1/250.`);
+    if (previous!==override) notes.push(`Ved løb vælges ${override}. Den kortere tid kræver mere lys end ${previous}.`);
   }
   const requested = matches.find(m=>m.mode)?.mode;
   const adaptive = !profile.flashMode && !astro && s.mode === "M" && !profile.exposurePlan &&
@@ -152,12 +178,24 @@ export function resolveCamera(s,profile,lens,matches,notes) {
   }
   if (s.mode === "Bulb" || s.mode === "M" && s.iso !== "Auto" || profile.flashMode) delete s.exposureCompensation;
   if (lens.roles.includes("telephoto") && !lens.stabilization) notes.push("Dette teleobjektiv har ingen IS. Støt albuerne og sigt efter ca. 1/320 eller kortere ved 200 mm håndholdt.");
-  const tripod = ids.has("tripod") || profile.gearStrategy.support?.includes("tripod") ||
-    Boolean(profile.exposurePlan) || /2 sek/.test(s.drive);
+  if (profile.flashMode && s.iso==="Auto") {
+    s.iso="800";
+    notes.push("Brug fast ISO med den foreslåede blitz. Canon angiver typisk ISO 400 for Auto ISO med blitz, men kameraet har undtagelser, bl.a. ved risiko for overeksponering og ved bounce i P.");
+  }
+  const handheldMoon = ids.has("no-tripod") && profile.id==="moon-telephoto";
+  if (handheldMoon) s.drive="Single";
+  const tripod = !handheldMoon && (ids.has("tripod") && supportsTripod(profile) || profile.gearStrategy.support?.includes("tripod") ||
+    Boolean(profile.exposurePlan) || /2 sek/.test(s.drive));
   const pan = profile.conditions.technique?.includes("panning");
   s.tripod = Boolean(tripod);
   s.stabilization = !lens.stabilization ? "Ingen IS på objektivet" : tripod ? "IS fra på fast stativ" :
     lens.id === "canon-ef-70-300-is-usm" ? `IS til · Mode ${pan ? 2 : 1}` : "IS til håndholdt";
+  if (ids.has("tripod") && !supportsTripod(profile)) {
+    notes.push("Guiden kræver, at du følger et motiv i bevægelse. Arbejd håndholdt, eller vælg en guide til et motiv i ro, hvis du vil bruge et fast stativ.");
+  }
+  if (lens.id==="canon-ef-70-300-is-usm" && !pan && !tripod && /servo/i.test(s.focus)) {
+    notes.push("Mode 1 kan stabilisere søgerbilledet ved hurtig lukkertid. Brug Mode 2, hvis du panorerer, eller prøv IS fra, hvis stabilisering ikke hjælper dit arbejde.");
+  }
   if (pan && lens.id === "canon-ef-s-18-55-is-stm" && !tripod) {
     s.stabilization = "IS til håndholdt · slå fra, hvis bevægelsen bremses";
   }
@@ -175,13 +213,32 @@ export function resolveCamera(s,profile,lens,matches,notes) {
   s.metering = profile.cameraActions.includes("setSpotMetering") ? "Spot · midt i søgeren" : "Evaluerende";
   s.raw = "RAW · evt. RAW + JPEG";
   s.whiteBalance = profile.flashMode ? "AWB med blitz" : astro ? "Dagslys · ens farve i serien" :
-    ids.has("wrong-colors") || ids.has("christmas") || ids.has("christmas-tree") ? "AWB · hvid prioritet" : "AWB";
-  s.flash = profile.flashMode === "bounce" ? "430EX II · E-TTL via lys væg" : profile.flashMode ? "430EX II · E-TTL fyldlys" : "Blitz fra";
+    ids.has("candle-light") ? "AWB · stemningsprioritet" : ids.has("wrong-colors") || ids.has("christmas") || ids.has("christmas-tree") ? "AWB · hvid prioritet" : "AWB";
+  s.flash = {
+    bounce:"430EX II · E-TTL via lys væg",
+    fill:profile.techniqueCard==="second-curtain" ? "430EX II · E-TTL på andet gardin" : s.flashSync==="hss" ? "430EX II · E-TTL med HSS" : "430EX II · E-TTL fyldlys",
+    wireless:"430EX II · optisk slave i E-TTL",
+    "manual-direct":"430EX II · M, 1/32 effekt som start"
+  }[profile.flashMode] || "Blitz fra";
   s.flicker = !astro && !profile.flashMode && (ids.has("flicker") || profile.conditions.light?.some(t=>["stage-light","indoor","screen-light"].includes(t)));
   if (s.flicker) notes.push("Ujævnt lampelys? Prøv Anti-flicker i søgeren ved 100/120 Hz. Andre LED-frekvenser kan stadig give striber.");
   if ((ids.has("christmas") || ids.has("christmas-tree")) && !profile.flashMode && !profile.subjects.includes("christmas-tree")) notes.push("Lad julelysene være baggrund. Giv ansigterne lys fra siden med én lampe. Hvid prioritet dæmper det gule. Vælg stemningsprioritet for mere varme.");
   if (profile.flashMode) notes.push("Normal synk går til 1/250. HSS mindsker rækkevidden. Afvent klarlampen.");
+  if (profile.id==="children-bounce") notes.push("I en mørk stue ved EV4 ligger rumlyset omtrent fire trin under ved de viste indstillinger. Prøv 1/125 eller 1/100, hvis barnet er roligt og blitzlyset stadig dominerer. Kontrollér dobbelte konturer. 430EX II’s AF-hjælpelys virker med One-Shot ved stillesiddende motiver.");
+  if (profile.id==="indoor-sport-action") notes.push("Ved 1/800 og f/2 kræver EV6 omtrent ISO 5000 og EV5 ISO 10000. Prøv 1/640 eller 1/500 i roligere øjeblikke. Hurtige bevægelser kan blive slørede.");
+  if (ids.has("dark-coat") && profile.subjects.includes("dog")) {
+    notes.push("Find en synlig kant og lys på øjet. Behold sort pels mørk, og hæv kun eksponeringen efter et testbillede, hvis nyttige pelsdetaljer forsvinder.");
+  }
+  if (ids.has("forest") && profile.id==="bird-flight-daylight") {
+    notes.push("Find en lys åbning mellem træerne, og brug ét centralt punkt hvis grene kaprer fokus. Prøv 1/1250 for at give mere lys ved svagere belysning, hvis fuglens flyvning tillader det.");
+  }
   if (ids.has("no-flash")) notes.push("Uden blitz er lys på motivet afgørende. IS hjælper kun mod dine egne rystelser.");
+  if (!mf && /one shot/i.test(s.focus) && /øje/i.test(s.focus)) {
+    notes.push("Vælg selv ét AF-punkt over øjet. 80D’s optiske søger har ikke automatisk øjen-AF.");
+  }
+  if (ids.has("snow") || ids.has("fog") && profile.subjects.includes("ski")) {
+    notes.push("Sne og tåge kan give grå toner og svagere AF. Prøv et kontrastpunkt og justér først EC efter et testbillede.");
+  }
   if (s.mode === "Av" && s.minimum) notes.push(`Prøv Auto ISO med minimum 1/${s.minimum} eller hold øje med tiden selv. Minimum gælder i Av/P uden blitz og kan underskrides ved ISO-loftet.`);
   return s;
 }

@@ -47,7 +47,7 @@ const predicates = {
   minimum:r=>r.settings.minimum>=125,
   manual, bulb:r=>r.settings.mode==="Bulb", interval:r=>r.exposurePlan?.intervalSeconds>speed(r),
   sunGuard:r=>/højlys|1\/8000|skygge/.test(allNotes(r)), sunSafe:r=>/front|foran objektivet/.test(r.profile.warning||""),
-  nd:r=>/ND-filter/.test(allNotes(r)), noMoonClose:r=>!r||!r.profile.id.includes("telephoto")
+  unsupportedExposure:r=>Boolean(r.assessment?.blocked && /ND/.test(r.assessment.title)), noMoonClose:r=>!r||!r.profile.id.includes("telephoto")
 };
 const results = [];
 for (const [query, expected] of cases) {
